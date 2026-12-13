@@ -124,7 +124,7 @@
           '</div>' +
           '<p class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">' + esc(text) + '</p>' +
           (img ? '<a href="' + esc(img) + '" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden border border-white/10 bg-black/30"><img src="' + esc(img) + '" alt="Student Review Screenshot" class="w-full max-h-60 object-cover hover:scale-105 transition" loading="lazy" /></a>' : '') +
-          (r.link ? '<a href="' + esc(r.link) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25">▶ শিক্ষার্থীর বানানো ভিডিও দেখুন ↗</a>' : '') +
+          (r.link && /^https?:\/\//i.test(r.link) ? '<a href="' + esc(r.link) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25">▶ শিক্ষার্থীর বানানো ভিডিও দেখুন ↗</a>' : '') +
         '</div>' +
         '<div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">' +
           '<span class="font-bold text-white">' + esc(name) + '</span>' +

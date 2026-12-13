@@ -9,6 +9,7 @@ const supabase = createClient(
 );
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   try {
     const body = req.body || {};
     const query = req.query || {};

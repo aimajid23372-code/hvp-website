@@ -27,7 +27,7 @@ async function getUserFromToken(token) {
 }
 
 async function verifyWithZiniPay(invoiceId) {
-  if (!invoiceId) return null;
+  if (!invoiceId || !process.env.ZINIPAY_API_KEY) return null;
   try {
     const r = await fetch('https://api.zinipay.com/v1/payment/verify', {
       method: 'POST',
@@ -60,6 +60,7 @@ async function ordersForEmail(email) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method === 'GET' && req.query && req.query.config) {
     const url = (process.env.SUPABASE_URL || '').trim();
     const anonKey = (process.env.SUPABASE_ANON_KEY || '').trim();

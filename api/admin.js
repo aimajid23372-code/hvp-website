@@ -282,15 +282,21 @@ module.exports = async (req, res) => {
       return res.status(200).json({ success: true });
     }
 
-    // 7. Coupons / Promo Codes (Full CRUD)
+    // 7. Coupons / Promo Codes (Built-in Server Coupons + DB CRUD)
+    const BUILTIN_ADMIN_PROMOS = [
+      { code: 'HVB650', type: 'fixed', value: 349, scope: 'bundle', final_preview: '৳999 → ৳650', active: true, builtin: true, note: 'শুধুমাত্র Long + Short বান্ডেল (৳349 ফিক্সড ছাড়, স্ট্যাকিং বন্ধ)' },
+      { code: 'HVB50', type: 'fixed', value: 50, scope: 'all', final_preview: '-৳50', active: true, builtin: true, note: 'সব কোর্সে ৳50 ফিক্সড ছাড় (স্ট্যাকিং বন্ধ)' },
+    ];
     if (action === 'promoList') {
       const { data } = await supabase.from('promo_codes').select('*').order('created_at', { ascending: false });
-      return res.status(200).json({ promos: data || [] });
+      return res.status(200).json({ builtin_promos: BUILTIN_ADMIN_PROMOS, promos: data || [] });
     }
     if (action === 'promoSave') {
       const code = String(body.code || '').trim().toUpperCase();
       const discount = Number(body.discount_percent || 0);
-      if (!code || discount <= 0) return res.status(400).json({ error: 'সঠিক কোড ও ডিসকাউন্ট % দিন' });
+      if (!code || /[\s,+|;&/]/.test(code)) return res.status(400).json({ error: 'কুপন কোডে স্পেস বা বিশেষ চিহ্ন রাখা যাবে না' });
+      if (['TEST10', 'LAUNCH10', 'SHORT445'].includes(code)) return res.status(400).json({ error: 'এই পুরোনো/টেস্ট কোডটি অনুমোদিত নয়' });
+      if (discount <= 0 || discount > 80) return res.status(400).json({ error: 'ডিসকাউন্ট ১% থেকে ৮০%-এর মধ্যে দিন' });
       const { error } = await supabase.from('promo_codes').upsert({ code, discount_percent: discount, active: body.active !== false }, { onConflict: 'code' });
       if (error) return res.status(500).json({ error: error.message });
       return res.status(200).json({ success: true });

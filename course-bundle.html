@@ -812,11 +812,7 @@ input[type="range"].hvb-slider::-moz-range-thumb {
     }
   };
 
-  var COUPON_MAP = {
-    HVB50: { type: 'fixed', value: 50 },
-    SHORT445: { type: 'fixed', value: 54 },
-    LAUNCH10: { type: 'percent', value: 10 }
-  };
+  // Coupons are verified strictly server-side via /api/create-invoice (action: checkPromo)
 
   var calcTiers = {};
   var currentCheckoutCourse = COURSES[0];

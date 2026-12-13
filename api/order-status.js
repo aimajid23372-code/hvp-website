@@ -11,7 +11,7 @@ const supabase = createClient(
 );
 
 async function verifyWithZiniPay(invoiceId) {
-  if (!invoiceId) return null;
+  if (!invoiceId || !process.env.ZINIPAY_API_KEY) return null;
   try {
     const r = await fetch('https://api.zinipay.com/v1/payment/verify', {
       method: 'POST',
@@ -46,6 +46,7 @@ async function paidResponse(res, order) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   const ref = (req.query && req.query.ref) || (req.body && req.body.ref);
 
   if (!ref) {

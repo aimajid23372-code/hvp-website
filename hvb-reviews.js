@@ -151,7 +151,7 @@
             '</div>' +
             '<p class="text-slate-200 text-sm leading-relaxed whitespace-pre-line">' + escapeHtml(r.text) + '</p>' +
             (r.image_url ? '<a href="' + escapeHtml(r.image_url) + '" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden border border-white/10 bg-black/30"><img src="' + escapeHtml(r.image_url) + '" alt="Student Work" class="w-full max-h-56 object-cover" loading="lazy" /></a>' : '') +
-            (r.link ? '<a href="' + escapeHtml(r.link) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25">▶ শিক্ষার্থীর কাজ / ভিডিও লিংক ↗</a>' : '') +
+            (r.link && /^https?:\/\//i.test(r.link) ? '<a href="' + escapeHtml(r.link) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25">▶ শিক্ষার্থীর কাজ / ভিডিও লিংক ↗</a>' : '') +
           '</div>' +
           '<div class="flex items-center justify-between pt-3 border-t border-white/5 text-xs text-slate-400">' +
             '<span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>যাচাইকৃত শিক্ষার্থী</span>' +

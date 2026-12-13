@@ -15,10 +15,9 @@ const COURSES = {
 
 const BUILTIN_PROMOS = {
   HVB650: { type: "fixed", value: 349, courses: ["bundle"] }, // Bundle ONLY: 999 - 349 = 650
-  HVB50: { type: "fixed", value: 50, courses: null },
-  SHORT445: { type: "fixed", value: 54, courses: ["short"] },
-  LAUNCH10: { type: "percent", value: 10, courses: null },
+  HVB50: { type: "fixed", value: 50, courses: null },         // All courses: -50 (no stacking)
 };
+const BLOCKED_PROMOS = new Set(["TEST10", "LAUNCH10", "SHORT445"]);
 
 function normalizeCourseSlug(raw) {
   const c = String(raw || "").trim().toLowerCase();
@@ -61,8 +60,11 @@ async function evaluatePromo(promoCode, course, baseAmount) {
   const code = String(promoCode || "").trim().toUpperCase();
   if (!code) return { valid: false, code: "", baseAmount, discount: 0, finalAmount: baseAmount, message: "" };
   // Block multi-code stacking attempts (e.g., "HVB650 HVB50" or "HVB650,HVB50")
-  if (/[\s,+|;]/.test(code)) {
+  if (/[\s,+|;&/]/.test(code)) {
     return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: "একসাথে একাধিক কুপন ব্যবহার করা যাবে না" };
+  }
+  if (BLOCKED_PROMOS.has(code)) {
+    return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: "এই কুপন কোডটি আর সক্রিয় নয়" };
   }
   // 1) Check Supabase promo_codes table first
   try {
@@ -140,6 +142,7 @@ async function emailFromToken(token) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
     const body = req.body || {};
@@ -175,10 +178,19 @@ module.exports = async (req, res) => {
     const baseAmount = resolved.baseAmount;
     if (!baseAmount || baseAmount < 1) return res.status(400).json({ error: "Course unavailable" });
 
-    let amount = baseAmount;
+    // Server-side authoritative pricing (client-sent amount/price is ALWAYS ignored)
+    let amount = Math.round(Number(baseAmount));
+    let appliedPromo = null;
     if (promoCode) {
-      const ev = await evaluatePromo(promoCode, course, baseAmount);
-      if (ev.valid) amount = ev.finalAmount;
+      const ev = await evaluatePromo(promoCode, course, amount);
+      if (!ev.valid) {
+        return res.status(400).json({ error: ev.message || "সঠিক কুপন কোড নয়" });
+      }
+      amount = Math.round(Number(ev.finalAmount));
+      appliedPromo = ev.code;
+    }
+    if (!Number.isFinite(amount) || amount < 99 || amount > baseAmount) {
+      return res.status(400).json({ error: "মূল্য যাচাইয়ে সমস্যা হয়েছে, আবার চেষ্টা করুন।" });
     }
 
     const cus_email = rawEmail || (contact.includes("@") ? contact : "no-email@hypervisionbd.com");
@@ -228,7 +240,7 @@ module.exports = async (req, res) => {
       customer_contact: rawEmail || contact,
       course,
       amount,
-      promo_code: promoCode || null,
+      promo_code: appliedPromo,
       affiliate_ref: ref || null,
       invoice_id: invoiceId,
       our_ref: ourRef,

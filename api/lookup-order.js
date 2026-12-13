@@ -12,7 +12,7 @@ const supabase = createClient(
 );
 
 async function verifyWithZiniPay(invoiceId) {
-  if (!invoiceId) return null;
+  if (!invoiceId || !process.env.ZINIPAY_API_KEY) return null;
   try {
     const r = await fetch('https://api.zinipay.com/v1/payment/verify', {
       method: 'POST',
@@ -31,6 +31,7 @@ async function verifyWithZiniPay(invoiceId) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
