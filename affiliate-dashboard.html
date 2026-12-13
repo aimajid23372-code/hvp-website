@@ -452,12 +452,12 @@
   async function boot(keepMsg){
     if(!keepMsg){ show('bootBox'); }
     var r = await post('/api/affiliate-stats', auth({}));
-    if(r.ok) return renderDash(r.data);
     if(r.data && r.data.code === 'no_affiliate'){
       var u = (window.HVBAuth && HVBAuth.user) || null;
       var nm = u && u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name);
       return renderJoin(r.data.email || (u && u.email) || '', nm || '');
     }
+    if(r.ok && r.data && r.data.ok !== false) return renderDash(r.data);
     renderAuth(!!(window.HVBAuth && HVBAuth.sb));
   }
 

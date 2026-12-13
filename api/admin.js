@@ -26,11 +26,17 @@ async function getSetting(key, fallback) {
 async function saveSetting(key, value) {
   const supabase = getSupabase();
   const strVal = typeof value === 'string' ? value : JSON.stringify(value);
-  const { data: existing } = await supabase.from('settings').select('id').eq('key', key).maybeSingle();
-  if (existing && existing.id) {
-    return await supabase.from('settings').update({ value: strVal }).eq('id', existing.id);
+  // 1) Try updating existing row by key (works regardless of whether id column exists or is uuid/text)
+  const upd = await supabase.from('settings').update({ value: strVal }).eq('key', key).select('key');
+  if (!upd.error && Array.isArray(upd.data) && upd.data.length > 0) {
+    return upd;
   }
-  return await supabase.from('settings').insert({ id: key, key, value: strVal });
+  // 2) Try inserting without explicit id (safe if id is auto-uuid or absent)
+  const ins1 = await supabase.from('settings').insert({ key, value: strVal });
+  if (!ins1.error) return ins1;
+  // 3) Fallback: insert with id = key (for text PK schemas)
+  const ins2 = await supabase.from('settings').insert({ id: key, key, value: strVal });
+  return ins2;
 }
 
 async function affiliateBalance(aff) {
@@ -55,6 +61,7 @@ async function affiliateBalance(aff) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   // Public storefront CMS fetch (catalog, theme, homepage toggles, announcement, popup — ZERO sensitive data)
   if (req.method === 'GET' && req.query && req.query.public === 'cms') {
     try {

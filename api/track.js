@@ -4,6 +4,7 @@ const { createClient } = require('@supabase/supabase-js');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS' || req.method === 'GET') return res.status(200).json({ ok: true });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
@@ -94,8 +95,7 @@ module.exports = async (req, res) => {
     });
 
     if (insErr) console.error('track insert error:', insErr.message);
-    const { data: settingsData } = await supabase.from('settings').select('*');
-    return res.status(200).json({ ok: true, stored: !insErr, settings: settingsData || [] });
+    return res.status(200).json({ ok: true, stored: !insErr });
   } catch (err) {
     console.error('track error:', err);
     return res.status(200).json({ ok: true });

@@ -54,6 +54,7 @@ async function resolveAffiliate(body) {
 }
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -64,7 +65,7 @@ module.exports = async (req, res) => {
 
     if (!found.affiliate) {
       if (found.code === 'no_affiliate') {
-        return res.status(404).json({ code: 'no_affiliate', email: found.email, error: 'এই অ্যাকাউন্টে এখনো অ্যাফিলিয়েট খোলা হয়নি' });
+        return res.status(200).json({ ok: false, code: 'no_affiliate', email: found.email, error: 'এই অ্যাকাউন্টে এখনো অ্যাফিলিয়েট খোলা হয়নি' });
       }
       if (found.code === 'bad_password') return res.status(401).json({ error: 'পাসওয়ার্ড ভুল' });
       if (found.code === 'not_found') return res.status(404).json({ error: 'এই ref code খুঁজে পাওয়া যায়নি' });

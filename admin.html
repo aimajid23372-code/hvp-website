@@ -353,7 +353,7 @@
           <label class="flex items-center gap-2"><input id="incShowFb" type="checkbox" checked class="w-4 h-4 accent-cyan-400" /> Facebook ইনকাম ট্যাব দেখাবে</label>
         </div>
         <div class="grid sm:grid-cols-3 gap-3">
-          <div><label class="text-xs text-slate-400 block mb-1">গড় প্রতি সেল কমিশন (৳)</label><input id="incPerSale" type="number" value="160" class="inp" /></div>
+          <div><label class="text-xs text-slate-400 block mb-1">গড় প্রতি সেল কমিশন (৳)</label><input id="incPerSale" type="number" value="104" class="inp" /></div>
           <div><label class="text-xs text-slate-400 block mb-1">FB সর্বনিম্ন রেট ($ / লাখ ভিউ)</label><input id="incFbLow" type="number" step="0.5" value="2" class="inp" /></div>
           <div><label class="text-xs text-slate-400 block mb-1">FB সর্বোচ্চ রেট ($ / লাখ ভিউ)</label><input id="incFbHigh" type="number" step="0.5" value="3" class="inp" /></div>
         </div>
@@ -404,7 +404,7 @@ let CMS = {
   popup: { active: false, title: '', body: '', coupon: 'HVB50', link: '/courses' },
   homepage: { showCourses: true, showIncome: true, showReviews: true, showSteps: true },
   site: { heroTitle: '', messenger: 'https://m.me/hypervisionbangla', footerText: '' },
-  income: { showAffiliateTab: true, showFbTab: true, avgPerSale: 160, fbRateLow: 2, fbRateHigh: 3, affTitle: '', affDesc: '' }
+  income: { showAffiliateTab: true, showFbTab: true, avgPerSale: 104, fbRateLow: 2, fbRateHigh: 3, affTitle: '', affDesc: '' }
 };
 let ALL_ORDERS = [], ALL_REVIEWS = [], ALL_AFFS = [], ALL_WDS = [], ALL_PROMOS = [], ALL_REQS = [];
 let selectedCourseId = '2d-animation';
@@ -432,9 +432,25 @@ async function api(action, payload = {}) {
     body: JSON.stringify({ action, adminPassword: ADMIN_PASS, password: ADMIN_PASS, ...payload })
   });
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && action !== 'auth') {
+    sessionStorage.removeItem('hvb_admin_pass');
+    ADMIN_PASS = '';
+    document.getElementById('adminShell').classList.add('hidden');
+    document.getElementById('loginGate').classList.remove('hidden');
+    document.getElementById('loginErr').textContent = 'সেশন শেষ হয়ে গেছে। আবার পাসওয়ার্ড দিয়ে লগইন করুন।';
+    throw new Error('Unauthorized — আবার লগইন করুন');
+  }
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
   return d;
 }
+
+window.addEventListener('error', (ev) => {
+  if (ev && ev.message) toast('JS Error: ' + ev.message, true);
+});
+window.addEventListener('unhandledrejection', (ev) => {
+  const msg = (ev && ev.reason && ev.reason.message) ? ev.reason.message : 'অপারেশন ব্যর্থ হয়েছে';
+  toast('Error: ' + msg, true);
+});
 
 function switchTab(name) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -692,9 +708,9 @@ document.getElementById('grantForm').addEventListener('submit', async (e) => {
     toast('কোর্স অ্যাকসেস চালু হয়েছে ✓'); e.target.reset(); refreshAll();
   } catch (err) { toast(err.message, true); }
 });
-async function markPaid(id) { await api('orderMarkPaid', { id }); toast('Approved ✓'); refreshAll(); }
-async function markPending(id) { await api('orderSetStatus', { id, status: 'pending' }); toast('Marked Pending ✓'); refreshAll(); }
-async function delOrder(id) { if (!confirm('ডিলিট করবেন?')) return; await api('orderDelete', { id }); toast('Deleted ✓'); refreshAll(); }
+async function markPaid(id) { try { await api('orderMarkPaid', { id }); toast('Approved ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
+async function markPending(id) { try { await api('orderSetStatus', { id, status: 'pending' }); toast('Marked Pending ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
+async function delOrder(id) { if (!confirm('ডিলিট করবেন?')) return; try { await api('orderDelete', { id }); toast('Deleted ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
 function exportOrdersCsv() {
   const rows = [['Name','Contact','Course','Amount','Status','Date']].concat(ALL_ORDERS.map(o => [o.customer_name, o.customer_contact, o.course, o.amount, o.status, o.created_at]));
   const csv = rows.map(r => r.map(x => '"' + String(x || '').replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -723,8 +739,8 @@ function renderReviews() {
     </div>`;
   }).join('') || '<p class="text-xs text-slate-400">কোনো রিভিউ নেই।</p>';
 }
-async function setRev(id, status) { await api('reviewSet', { id, status }); toast('Updated ✓'); refreshAll(); }
-async function delRev(id) { if (!confirm('রিভিউ মুছবেন?')) return; await api('reviewDelete', { id }); toast('Deleted ✓'); refreshAll(); }
+async function setRev(id, status) { try { await api('reviewSet', { id, status }); toast('Updated ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
+async function delRev(id) { if (!confirm('রিভিউ মুছবেন?')) return; try { await api('reviewDelete', { id }); toast('Deleted ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
 
 function uploadRevImg(input) {
   const f = input.files[0]; if (!f) return;
@@ -740,7 +756,7 @@ function uploadRevImg(input) {
   r.readAsDataURL(f);
 }
 
-async function approveAllReviews() { await api('reviewApproveAll'); toast('সব রিভিউ Approve হয়েছে ✓'); refreshAll(); }
+async function approveAllReviews() { try { await api('reviewApproveAll'); toast('সব রিভিউ Approve হয়েছে ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
 document.getElementById('addRevForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
@@ -777,7 +793,7 @@ function renderAffiliates() {
       </td>
     </tr>`).join('') || '<tr><td colspan="5" class="py-4 text-slate-500">কোনো উইথড্র রিকোয়েস্ট নেই।</td></tr>';
 }
-async function updateAffComm(ref, pct) { await api('affiliateUpdate', { ref_code: ref, commission_percent: Number(pct) }); toast('কমিশন আপডেট হয়েছে ✓'); }
+async function updateAffComm(ref, pct) { try { await api('affiliateUpdate', { ref_code: ref, commission_percent: Number(pct) }); toast('কমিশন আপডেট হয়েছে ✓'); } catch (e) { toast(e.message, true); } }
 
 async function payAffManual(ref, pendingAmt, defMethod, defAcc) {
   const amt = prompt('@' + ref + '-কে ম্যানুয়ালি কত টাকা পেইড করবেন? (পেন্ডিং: ৳' + pendingAmt + ')', pendingAmt > 0 ? pendingAmt : 500);
@@ -792,8 +808,7 @@ async function payAffManual(ref, pendingAmt, defMethod, defAcc) {
 }
 async function delAff(ref) {
   if (!confirm('@' + ref + ' অ্যাফিলিয়েট অ্যাকাউন্টটি ডিলিট করবেন?')) return;
-  await api('affiliateDelete', { ref_code: ref });
-  toast('Affiliate ডিলিট হয়েছে ✓'); refreshAll();
+  try { await api('affiliateDelete', { ref_code: ref }); toast('Affiliate ডিলিট হয়েছে ✓'); await refreshAll(); } catch (e) { toast(e.message, true); }
 }
 document.getElementById('addAffForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -807,11 +822,10 @@ async function adjustAff(ref) {
   const amt = prompt('@' + ref + '-এর ব্যালেন্সে কত টাকা যোগ বা বিয়োগ করবেন? (যেমন: 200 বা -100)');
   if (!amt || isNaN(Number(amt))) return;
   const note = prompt('নোট লিখুন (যেমন: Bonus):', 'Admin Bonus') || 'Admin Adjustment';
-  await api('affiliateAdjust', { ref_code: ref, amount: Number(amt), note });
-  toast('ব্যালেন্স আপডেট হয়েছে ✓'); refreshAll();
+  try { await api('affiliateAdjust', { ref_code: ref, amount: Number(amt), note }); toast('ব্যালেন্স আপডেট হয়েছে ✓'); await refreshAll(); } catch (e) { toast(e.message, true); }
 }
-async function wdAct(id, action) { await api(action, { requestId: id }); toast('Done ✓'); refreshAll(); }
-async function saveMinWithdraw() { await api('settingsSave', { key: 'min_withdraw', value: document.getElementById('minWdInp').value }); toast('Saved ✓'); }
+async function wdAct(id, action) { try { await api(action, { requestId: id }); toast('Done ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
+async function saveMinWithdraw() { try { await api('settingsSave', { key: 'min_withdraw', value: document.getElementById('minWdInp').value }); toast('Saved ✓'); } catch (e) { toast(e.message, true); } }
 
 /* ---- COUPONS ---- */
 function renderCoupons() {
@@ -826,11 +840,10 @@ function renderCoupons() {
 }
 document.getElementById('couponForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await api('promoSave', { code: document.getElementById('cpCode').value, discount_percent: document.getElementById('cpDisc').value });
-  toast('কুপন যোগ হয়েছে ✓'); e.target.reset(); refreshAll();
+  try { await api('promoSave', { code: document.getElementById('cpCode').value, discount_percent: document.getElementById('cpDisc').value }); toast('কুপন যোগ হয়েছে ✓'); e.target.reset(); await refreshAll(); } catch (err) { toast(err.message, true); }
 });
-async function togglePromo(code, active) { await api('promoToggle', { code, active }); refreshAll(); }
-async function delPromo(code) { await api('promoDelete', { code }); refreshAll(); }
+async function togglePromo(code, active) { try { await api('promoToggle', { code, active }); toast('Updated ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
+async function delPromo(code) { if (!confirm('কুপনটি ডিলিট করবেন?')) return; try { await api('promoDelete', { code }); toast('Deleted ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
 
 /* ---- COURSE REQUESTS ---- */
 function renderRequests() {
@@ -840,7 +853,7 @@ function renderRequests() {
       <button onclick="delReq('${esc(r.id)}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">মুছুন</button>
     </div>`).join('') || '<p class="text-xs text-slate-500">কোনো কোর্স রিকোয়েস্ট নেই।</p>';
 }
-async function delReq(id) { await api('courseRequestDelete', { id }); refreshAll(); }
+async function delReq(id) { try { await api('courseRequestDelete', { id }); toast('Deleted ✓'); await refreshAll(); } catch (e) { toast(e.message, true); } }
 
 /* ---- VISUAL THEME STUDIO (6 LIVE WIREFRAME TEMPLATES!) ---- */
 function renderThemeStudio() {
@@ -896,7 +909,7 @@ function populateSettingsUI() {
   document.getElementById('siteFooterText').value = (CMS.site && CMS.site.footerText) || '';
   document.getElementById('incShowAff').checked = CMS.income.showAffiliateTab !== false;
   document.getElementById('incShowFb').checked = CMS.income.showFbTab !== false;
-  document.getElementById('incPerSale').value = CMS.income.avgPerSale || 160;
+  document.getElementById('incPerSale').value = CMS.income.avgPerSale || 104;
   document.getElementById('incFbLow').value = CMS.income.fbRateLow || 2;
   document.getElementById('incFbHigh').value = CMS.income.fbRateHigh || 3;
   document.getElementById('incAffTitle').value = CMS.income.affTitle || '';
@@ -910,7 +923,7 @@ function saveMarketing() {
 function saveSiteSettings() {
   CMS.homepage = { showCourses: document.getElementById('hpCourses').checked, showIncome: document.getElementById('hpIncome').checked, showReviews: document.getElementById('hpReviews').checked, showSteps: document.getElementById('hpSteps').checked };
   CMS.site = { heroTitle: document.getElementById('siteHeroTitle').value.trim(), messenger: document.getElementById('siteMsgr').value.trim(), footerText: document.getElementById('siteFooterText').value.trim() };
-  CMS.income = { showAffiliateTab: document.getElementById('incShowAff').checked, showFbTab: document.getElementById('incShowFb').checked, avgPerSale: Number(document.getElementById('incPerSale').value)||160, fbRateLow: Number(document.getElementById('incFbLow').value)||2, fbRateHigh: Number(document.getElementById('incFbHigh').value)||3, affTitle: document.getElementById('incAffTitle').value.trim(), affDesc: document.getElementById('incAffDesc').value.trim() };
+  CMS.income = { showAffiliateTab: document.getElementById('incShowAff').checked, showFbTab: document.getElementById('incShowFb').checked, avgPerSale: Number(document.getElementById('incPerSale').value)||104, fbRateLow: Number(document.getElementById('incFbLow').value)||2, fbRateHigh: Number(document.getElementById('incFbHigh').value)||3, affTitle: document.getElementById('incAffTitle').value.trim(), affDesc: document.getElementById('incAffDesc').value.trim() };
   publishCms(true);
 }
 document.getElementById('siteLogoFile').addEventListener('change', (e) => {
