@@ -209,6 +209,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb {
         <div class="text-xs text-slate-400 space-y-2 pt-3 border-t border-white/10">
           <div>⚡ bKash / Nagad / Rocket অটো পেমেন্টের সাথে সাথেই অ্যাকসেস</div>
           <div>📋 সম্পূর্ণ Master Chatting Prompt অটো আনলক</div>
+          <div>💬 ওয়েবসাইটে পেমেন্ট করতে না পারলে <a href="https://m.me/hypervisionbangla" target="_blank" rel="noopener" class="text-sky-300 font-bold underline">Messenger-এ মেসেজ দিন</a> (ম্যানুয়াল অর্ডার)</div>
           <div>💬 কেনার আগে কোনো প্রশ্ন থাকলে <a href="https://m.me/hypervisionbangla" target="_blank" rel="noopener" class="text-sky-300 font-semibold hover:underline">Hyper Vision Bangla পেজে মেসেজ দিন</a></div>
         </div>
       </div>
@@ -405,22 +406,34 @@ input[type="range"].hvb-slider::-webkit-slider-thumb {
   });
   document.getElementById('cm-close').addEventListener('click', () => { cm.classList.add('hidden'); cm.classList.remove('flex'); });
 
-  document.getElementById('cm-apply-coupon').addEventListener('click', () => {
+  document.getElementById('cm-apply-coupon').addEventListener('click', async () => {
     const code = document.getElementById('cm-coupon').value.trim().toUpperCase();
-    const c = COURSE_META[activeCourseId];
+    const c = COURSE_DATA[activeCourseId];
     const msg = document.getElementById('cm-coupon-msg');
-    if (code === 'HVB50') {
-      appliedCoupon = code;
-      document.getElementById('cm-price').textContent = '৳' + Math.max(99, c.price - 50);
-      msg.textContent = '✓ ৳50 ডিসকাউন্ট যুক্ত হয়েছে!'; msg.className = 'text-[11px] mt-1 text-emerald-400';
-    } else if (code === 'SHORT445' && activeCourseId === 'short') {
-      appliedCoupon = code;
-      document.getElementById('cm-price').textContent = '৳445';
-      msg.textContent = '✓ ৳54 ডিসকাউন্ট যুক্ত হয়েছে!'; msg.className = 'text-[11px] mt-1 text-emerald-400';
-    } else {
+    if (!code) { appliedCoupon = ''; document.getElementById('cm-price').textContent = '৳' + c.price; msg.textContent = 'কুপন কোড লিখুন'; msg.className = 'text-[11px] mt-1 text-slate-400'; return; }
+    msg.textContent = 'কুপন যাচাই হচ্ছে...'; msg.className = 'text-[11px] mt-1 text-cyan-300';
+    try {
+      const r = await fetch('/api/create-invoice', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'checkPromo', promoCode: code, course: activeCourseId })
+      });
+      const d = await r.json();
+      if (d && d.valid) {
+        appliedCoupon = code;
+        document.getElementById('cm-price').textContent = '৳' + d.finalAmount;
+        msg.textContent = d.message || ('✓ ৳' + d.discount + ' ছাড় যুক্ত হয়েছে!');
+        msg.className = 'text-[11px] mt-1 text-emerald-400';
+      } else {
+        appliedCoupon = '';
+        document.getElementById('cm-price').textContent = '৳' + c.price;
+        msg.textContent = (d && d.message) || 'সঠিক কুপন কোড নয়';
+        msg.className = 'text-[11px] mt-1 text-rose-400';
+      }
+    } catch (e) {
       appliedCoupon = '';
       document.getElementById('cm-price').textContent = '৳' + c.price;
-      msg.textContent = 'সঠিক কুপন কোড নয়'; msg.className = 'text-[11px] mt-1 text-rose-400';
+      msg.textContent = 'কুপন যাচাই করা যায়নি';
+      msg.className = 'text-[11px] mt-1 text-rose-400';
     }
   });
 

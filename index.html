@@ -143,11 +143,12 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
     </div>
 
     <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2 mb-6 pb-1 -mx-1 px-1" role="group">
-      <button type="button" data-cat-filter="all" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">সব কোর্স (<span id="hvb-total-count">৫</span>)</button>
+      <button type="button" data-cat-filter="all" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">সব কোর্স (<span id="hvb-total-count">৬</span>)</button>
       <button type="button" data-cat-filter="2d" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">2D অ্যানিমেশন 🔥</button>
       <button type="button" data-cat-filter="comedy" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">কমেডি শর্টস 🔥</button>
       <button type="button" data-cat-filter="bundle" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং + শর্ট বান্ডেল</button>
       <button type="button" data-cat-filter="short" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">3D শর্টস</button>
+      <button type="button" data-cat-filter="long" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং ভিডিও (১৬:৯)</button>
     </div>
 
     <div id="hvb-courses-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -184,11 +185,11 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
           <div class="grid grid-cols-2 gap-3">
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
               <div class="text-xs text-slate-400">মাসিক অ্যাফিলিয়েট আয় (২০%)</div>
-              <div id="aff-bdt-out" class="text-xl sm:text-2xl font-extrabold font-num text-emerald-300 mt-1">৳3,200</div>
+              <div id="aff-bdt-out" class="text-xl sm:text-2xl font-extrabold font-num text-emerald-300 mt-1">৳2,080</div>
             </div>
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-              <div class="text-xs text-slate-400">গড় প্রতি সেল কমিশন</div>
-              <div class="text-xl sm:text-2xl font-extrabold font-num text-cyan-300 mt-1">৳120 – ৳200</div>
+              <div class="text-xs text-slate-400">প্রতি সেল কমিশন (গড় ৳104)</div>
+              <div class="text-xl sm:text-2xl font-extrabold font-num text-cyan-300 mt-1">৳60 – ৳200</div>
             </div>
           </div>
         </div>
@@ -351,7 +352,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
         </div>
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">কুপন কোড (ঐচ্ছিক — HVB50 / SHORT445)</label>
+        <label class="block text-xs text-slate-300 mb-1">কুপন কোড (ঐচ্ছিক — বান্ডেলে HVB650 অথবা HVB50)</label>
         <div class="flex gap-2">
           <input id="cm-coupon" placeholder="কুপন লিখুন" class="flex-1 px-3.5 py-2 rounded-xl bg-[#070B14] border border-white/10 text-sm text-white font-mono-num uppercase focus:border-cyan-400 focus:outline-none" />
           <button type="button" id="cm-apply-coupon" class="px-4 py-2 rounded-xl btn-secondary text-xs font-semibold">Apply</button>
@@ -366,6 +367,11 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
         <i data-lucide="shield-check" class="w-4 h-4"></i>
         <span>bKash / Nagad / Rocket-এ পেমেন্ট করুন</span>
       </button>
+      <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/25 text-[11.5px] text-slate-300 text-center leading-relaxed">
+        ওয়েবসাইটে পেমেন্ট করতে না পারলে বা বুঝতে সমস্যা হলে আমাদের
+        <a href="https://m.me/hypervisionbangla" target="_blank" rel="noopener" class="text-sky-300 font-bold underline">Facebook Messenger-এ মেসেজ দিন</a>
+        — ম্যানুয়ালি অর্ডার কনফার্ম করে দেওয়া হবে।
+      </div>
     </form>
   </div>
 </div>
@@ -381,12 +387,20 @@ function switchIncTab(t) {
 
 (function () {
   const DEFAULT_COURSES = [
-    { id: '2d-animation', slug: 'course-2d-animation', url: '/course-2d-animation', order: 1, badge: 'নতুন · ফ্রি সাবস্ক্রিপশন 🎁', category: '2d', bnTitle: '2D অ্যানিমেশন কমপ্লিট AI কোর্স', subtitle: '১০–১৫ মিনিটের কাজে AI দিয়ে ২–৩+ মিনিটের ফুল 2D অ্যানিমেশন, স্ক্রিপ্ট, হাই-কোয়ালিটি ভয়েস ও এডিটিং।', regularPrice: 800, price: 399, repoBanner: '/banner-long-short.webp', avgIncome: '৳১৫,০০০ – ৳৪৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: '2d-animation', slug: 'course-2d-animation', url: '/course-2d-animation', order: 1, badge: 'নতুন · ১৫ দিন Gemini Pro 🎁', category: '2d', bnTitle: '2D অ্যানিমেশন কমপ্লিট AI কোর্স', subtitle: '১০–১৫ মিনিটে ফুল 2D অ্যানিমেশন + ১৫ দিনের Gemini Pro / Google AI Pro ফ্রি সাবস্ক্রিপশন (শুধুমাত্র Gemini App-এ)।', regularPrice: 800, price: 399, repoBanner: '/banner-long-short.webp', avgIncome: '৳১৫,০০০ – ৳৪৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'snake-comedy', slug: 'course-snake-comedy', url: '/course-snake-comedy', order: 2, badge: 'ভাইরাল · নতুন কোর্স 🔥', category: 'comedy', bnTitle: 'স্নেক কমেডি শর্টস (Snake Comedy) কোর্স', subtitle: 'মাস্টার চ্যাটিং প্রম্পট দিয়ে কম সময়ে হাই-কোয়ালিটি ভাইরাল কমেডি ভিডিও তৈরি ও আপলোড।', regularPrice: 600, price: 299, repoBanner: '/banner-short.webp', avgIncome: '৳১২,০০০ – ৳৩৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'bundle', slug: 'course-bundle', url: '/course-bundle', order: 3, badge: 'বেস্টসেলার · ১২ মডিউল', category: 'bundle', bnTitle: 'লং + শর্ট 3D AI অ্যানিমেশন বান্ডেল', subtitle: 'ফেসবুক রিলস, শর্টস এবং ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D গল্প বানানোর সম্পূর্ণ A-to-Z রোডম্যাপ।', regularPrice: 1500, price: 999, repoBanner: '/banner-long-short.webp', avgIncome: '৳২৫,০০০ – ৳৭০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'short', slug: 'course-short', url: '/course-short', order: 4, badge: 'পপুলার · ৭ মডিউল', category: 'short', bnTitle: 'শর্ট ভিডিও (Reels / Shorts) 3D কোর্স', subtitle: 'মাত্র ৩০–৬০ সেকেন্ডের ভাইরাল 3D অ্যানিমেশন রিলস ও শর্টস বানিয়ে দ্রুত ফলোয়ার ও আয়।', regularPrice: 800, price: 499, repoBanner: '/banner-short.webp', avgIncome: '৳১০,০০০ – ৳৩০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
-    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'কিডস নিশ · ৬ মডিউল', category: 'comedy', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন কোর্স', subtitle: 'মজার টকিং বিড়াল ও দুষ্টু বাচ্চার 3D কিডস কমেডি কার্টুন বানিয়ে দ্রুত ভাইরাল হোন।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
+    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'কিডস নিশ · ৬ মডিউল', category: 'comedy', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন কোর্স', subtitle: 'মজার টকিং বিড়াল ও দুষ্টু বাচ্চার 3D কিডস কমেডি কার্টুন বানিয়ে দ্রুত ভাইরাল হোন।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: 'long', slug: 'course-long', url: '/course-long', order: 6, badge: 'প্রো কোর্স · ৯ মডিউল', category: 'long', bnTitle: 'লং ভিডিও (১৬:৯ সিনেমাটিক 3D স্টোরি) কোর্স', subtitle: 'ইউটিউব ও ফেসবুকের জন্য ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D অ্যানিমেশন গল্প বানানোর সম্পূর্ণ কোর্স।', regularPrice: 1200, price: 799, repoBanner: '/banner-long-short.webp', avgIncome: '৳২০,০০০ – ৳৫৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
   ];
+  const LONG_COURSE_FALLBACK = DEFAULT_COURSES.find(x => x.id === 'long');
+  function withAllSixCourses(list) {
+    const arr = Array.isArray(list) ? list.slice() : DEFAULT_COURSES.slice();
+    const hasLong = arr.some(x => x && (x.id === 'long' || x.slug === 'course-long' || x.slug === 'long'));
+    if (!hasLong && LONG_COURSE_FALLBACK) arr.push(Object.assign({}, LONG_COURSE_FALLBACK));
+    return arr;
+  }
   let liveCourses = DEFAULT_COURSES.slice();
   let currentFilter = 'all';
 
@@ -449,7 +463,7 @@ function switchIncTab(t) {
     if (cRaw) {
       const cObj = JSON.parse(cRaw);
       if (cObj && Array.isArray(cObj.courses) && cObj.courses.length) {
-        liveCourses = cObj.courses;
+        liveCourses = withAllSixCourses(cObj.courses);
         renderCoursesGrid();
         renderedFromCache = true;
       }
@@ -467,7 +481,7 @@ function switchIncTab(t) {
       if (!data || !data.cms) { if (!renderedFromCache) renderCoursesGrid(); return; }
       const cms = data.cms;
       try { localStorage.setItem('hvb_live_cms_cache', JSON.stringify(cms)); } catch (e) {}
-      if (Array.isArray(cms.courses) && cms.courses.length) { liveCourses = cms.courses; renderCoursesGrid(); }
+      if (Array.isArray(cms.courses) && cms.courses.length) { liveCourses = withAllSixCourses(cms.courses); renderCoursesGrid(); }
       else if (!renderedFromCache) { renderCoursesGrid(); }
       if (cms.homepage) {
         if (cms.homepage.showCourses === false) document.getElementById('sec-courses').style.display = 'none';
@@ -554,7 +568,7 @@ function switchIncTab(t) {
     const updAff = () => {
       const n = Number(affSl.value);
       document.getElementById('aff-sales-label').textContent = n + ' টি কোর্স';
-      var perSale = (window.__hvbIncomeCfg && Number(window.__hvbIncomeCfg.avgPerSale)) || 160; document.getElementById('aff-bdt-out').textContent = '৳' + (n * perSale).toLocaleString('en-US');
+      var rawPerSale = (window.__hvbIncomeCfg && Number(window.__hvbIncomeCfg.avgPerSale)) || 0; var perSale = (rawPerSale && rawPerSale !== 160) ? rawPerSale : 104; document.getElementById('aff-bdt-out').textContent = '৳' + (n * perSale).toLocaleString('en-US');
     };
     affSl.addEventListener('input', updAff); updAff();
   }
@@ -592,19 +606,34 @@ function switchIncTab(t) {
     if (btn) openCheckout(btn.getAttribute('data-enroll'));
   });
   document.getElementById('cm-close').addEventListener('click', () => { cm.classList.add('hidden'); cm.classList.remove('flex'); });
-  document.getElementById('cm-apply-coupon').addEventListener('click', () => {
+  document.getElementById('cm-apply-coupon').addEventListener('click', async () => {
     const code = document.getElementById('cm-coupon').value.trim().toUpperCase();
     const c = liveCourses.find(x => x.id === activeCourseId) || liveCourses[0];
     const msg = document.getElementById('cm-coupon-msg');
-    if (code === 'HVB50') {
-      appliedCoupon = code; document.getElementById('cm-price').textContent = '৳' + Math.max(99, c.price - 50);
-      msg.textContent = '✓ ৳50 ডিসকাউন্ট যুক্ত হয়েছে!'; msg.className = 'text-[11px] mt-1 text-emerald-400';
-    } else if (code === 'SHORT445' && activeCourseId === 'short') {
-      appliedCoupon = code; document.getElementById('cm-price').textContent = '৳445';
-      msg.textContent = '✓ ৳54 ডিসকাউন্ট যুক্ত হয়েছে!'; msg.className = 'text-[11px] mt-1 text-emerald-400';
-    } else {
-      appliedCoupon = ''; document.getElementById('cm-price').textContent = '৳' + c.price;
-      msg.textContent = 'সঠিক কুপন কোড নয়'; msg.className = 'text-[11px] mt-1 text-rose-400';
+    if (!code) { appliedCoupon = ''; document.getElementById('cm-price').textContent = '৳' + c.price; msg.textContent = 'কুপন কোড লিখুন'; msg.className = 'text-[11px] mt-1 text-slate-400'; return; }
+    msg.textContent = 'কুপন যাচাই হচ্ছে...'; msg.className = 'text-[11px] mt-1 text-cyan-300';
+    try {
+      const r = await fetch('/api/create-invoice', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'checkPromo', promoCode: code, course: activeCourseId })
+      });
+      const d = await r.json();
+      if (d && d.valid) {
+        appliedCoupon = code;
+        document.getElementById('cm-price').textContent = '৳' + d.finalAmount;
+        msg.textContent = d.message || ('✓ ৳' + d.discount + ' ছাড় যুক্ত হয়েছে!');
+        msg.className = 'text-[11px] mt-1 text-emerald-400';
+      } else {
+        appliedCoupon = '';
+        document.getElementById('cm-price').textContent = '৳' + c.price;
+        msg.textContent = (d && d.message) || 'সঠিক কুপন কোড নয়';
+        msg.className = 'text-[11px] mt-1 text-rose-400';
+      }
+    } catch (e) {
+      appliedCoupon = '';
+      document.getElementById('cm-price').textContent = '৳' + c.price;
+      msg.textContent = 'কুপন যাচাই করা যায়নি, আবার চেষ্টা করুন';
+      msg.className = 'text-[11px] mt-1 text-rose-400';
     }
   });
 

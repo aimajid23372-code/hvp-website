@@ -14,10 +14,94 @@ const COURSES = {
 };
 
 const BUILTIN_PROMOS = {
-  HVB50: { type: "fixed", value: 50 },
-  SHORT445: { type: "fixed", value: 54 },
-  LAUNCH10: { type: "percent", value: 10 },
+  HVB650: { type: "fixed", value: 349, courses: ["bundle"] }, // Bundle ONLY: 999 - 349 = 650
+  HVB50: { type: "fixed", value: 50, courses: null },
+  SHORT445: { type: "fixed", value: 54, courses: ["short"] },
+  LAUNCH10: { type: "percent", value: 10, courses: null },
 };
+
+function normalizeCourseSlug(raw) {
+  const c = String(raw || "").trim().toLowerCase();
+  if (c === "kids" || c === "course-ai-kids-comedy") return "ai-kids-comedy";
+  if (c === "course-bundle") return "bundle";
+  if (c === "course-short") return "short";
+  if (c === "course-long") return "long";
+  if (c === "course-2d-animation") return "2d-animation";
+  if (c === "course-snake-comedy") return "snake-comedy";
+  return c;
+}
+
+async function resolveBaseAmount(course) {
+  let baseAmount = COURSES[course] ? COURSES[course].amount : 0;
+  try {
+    const { data: cmsRow } = await supabase.from("settings").select("value").eq("key", "hvb_cms_state").maybeSingle();
+    if (cmsRow && cmsRow.value) {
+      const parsed = typeof cmsRow.value === "string" ? JSON.parse(cmsRow.value) : cmsRow.value;
+      if (parsed && Array.isArray(parsed.courses)) {
+        const hit = parsed.courses.find((c) => {
+          const cid = normalizeCourseSlug(c.id);
+          const cslug = normalizeCourseSlug(c.slug);
+          return cid === course || cslug === course;
+        });
+        if (hit && Number(hit.price) > 0) baseAmount = Number(hit.price);
+      }
+    }
+  } catch (e) {}
+  if (!baseAmount || baseAmount < 1) {
+    try {
+      const { data: prod } = await supabase.from("products").select("price, active").eq("slug", course).maybeSingle();
+      if (prod && prod.active === false) return { error: "এই কোর্সটি এখন Enroll করা যাচ্ছে না" };
+      if (prod && Number(prod.price) > 0) baseAmount = Number(prod.price);
+    } catch (e) {}
+  }
+  return { baseAmount };
+}
+
+async function evaluatePromo(promoCode, course, baseAmount) {
+  const code = String(promoCode || "").trim().toUpperCase();
+  if (!code) return { valid: false, code: "", baseAmount, discount: 0, finalAmount: baseAmount, message: "" };
+  // Block multi-code stacking attempts (e.g., "HVB650 HVB50" or "HVB650,HVB50")
+  if (/[\s,+|;]/.test(code)) {
+    return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: "একসাথে একাধিক কুপন ব্যবহার করা যাবে না" };
+  }
+  // 1) Check Supabase promo_codes table first
+  try {
+    const { data: promo } = await supabase.from("promo_codes").select("*").eq("code", code).eq("active", true).maybeSingle();
+    if (promo) {
+      if (promo.allowed_courses) {
+        const allowed = String(promo.allowed_courses).split(",").map((s) => normalizeCourseSlug(s));
+        if (!allowed.includes(course)) {
+          return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: "এই কুপনটি এই কোর্সের জন্য প্রযোজ্য নয়" };
+        }
+      }
+      if (Number(promo.discount_amount) > 0) {
+        const finalAmt = Math.max(99, baseAmount - Number(promo.discount_amount));
+        const disc = Math.max(0, baseAmount - finalAmt);
+        return { valid: true, code, baseAmount, discount: disc, finalAmount: finalAmt, message: "✓ ৳" + disc + " ছাড় যুক্ত হয়েছে!" };
+      }
+      if (Number(promo.discount_percent) > 0) {
+        const disc = Math.round((baseAmount * Number(promo.discount_percent)) / 100);
+        const finalAmt = Math.max(99, baseAmount - disc);
+        return { valid: true, code, baseAmount, discount: baseAmount - finalAmt, finalAmount: finalAmt, message: "✓ " + promo.discount_percent + "% ছাড় যুক্ত হয়েছে!" };
+      }
+    }
+  } catch (e) {}
+  // 2) Built-in course-scoped promos
+  const rule = BUILTIN_PROMOS[code];
+  if (!rule) {
+    return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: "সঠিক কুপন কোড নয়" };
+  }
+  if (Array.isArray(rule.courses) && !rule.courses.includes(course)) {
+    const scopeMsg = code === "HVB650"
+      ? "HVB650 কুপনটি শুধুমাত্র Long + Short বান্ডেল কোর্সের জন্য প্রযোজ্য"
+      : "এই কুপনটি এই কোর্সের জন্য প্রযোজ্য নয়";
+    return { valid: false, code, baseAmount, discount: 0, finalAmount: baseAmount, message: scopeMsg };
+  }
+  const disc = rule.type === "percent" ? Math.round((baseAmount * rule.value) / 100) : rule.value;
+  const finalAmt = Math.max(99, baseAmount - disc);
+  const actualDisc = Math.max(0, baseAmount - finalAmt);
+  return { valid: true, code, baseAmount, discount: actualDisc, finalAmount: finalAmt, message: "✓ ৳" + actualDisc + " ছাড় যুক্ত হয়েছে!" };
+}
 
 function extractPaymentUrl(data) {
   if (!data || typeof data !== "object") return null;
@@ -63,14 +147,18 @@ module.exports = async (req, res) => {
     const promoCode = String(body.promoCode || body.promo_code || body.coupon || body.coupon_code || "").trim().toUpperCase();
 
     if (action === "checkPromo") {
-      if (!promoCode) return res.status(200).json({ valid: false });
-      const { data: promo } = await supabase.from("promo_codes").select("*").eq("code", promoCode).eq("active", true).maybeSingle();
-      if (promo) return res.status(200).json({ valid: true, discount: promo.discount_percent });
-      return res.status(200).json({ valid: false });
+      const checkCourse = normalizeCourseSlug(body.course || body.product || body.product_id || body.course_id || "");
+      const resolved = await resolveBaseAmount(checkCourse);
+      if (resolved.error || !resolved.baseAmount) {
+        return res.status(200).json({ valid: false, message: resolved.error || "কোর্স পাওয়া যায়নি" });
+      }
+      const ev = await evaluatePromo(promoCode, checkCourse, resolved.baseAmount);
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json(ev);
     }
 
     const rawCourse = String(body.course || body.product || body.product_id || body.course_id || "").trim();
-    const course = rawCourse === "kids" ? "ai-kids-comedy" : rawCourse;
+    const course = normalizeCourseSlug(rawCourse);
     const name = String(body.name || body.customer_name || body.cus_name || "").trim();
     const rawEmail = String(body.email || body.customer_email || body.cus_email || "").trim();
     const rawPhone = String(body.phone || body.customer_phone || body.cus_phone || "").trim();
@@ -82,44 +170,15 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "অনুগ্রহ করে নাম, মোবাইল নাম্বার ও কোর্স সঠিকভাবে দিন।" });
     }
 
-    let baseAmount = COURSES[course] ? COURSES[course].amount : 0;
-    try {
-      const { data: cmsRow } = await supabase.from("settings").select("value").eq("key", "hvb_cms_state").maybeSingle();
-      if (cmsRow && cmsRow.value) {
-        const parsed = typeof cmsRow.value === "string" ? JSON.parse(cmsRow.value) : cmsRow.value;
-        if (parsed && Array.isArray(parsed.courses)) {
-          const hit = parsed.courses.find((c) => {
-            const cid = String(c.id || "").toLowerCase();
-            const cslug = String(c.slug || "").toLowerCase();
-            return cid === course || cslug === course || (course === "ai-kids-comedy" && cid === "kids");
-          });
-          if (hit && Number(hit.price) > 0) baseAmount = Number(hit.price);
-        }
-      }
-    } catch (e) {}
-    if (!baseAmount || baseAmount < 1) {
-      try {
-        const { data: prod } = await supabase.from("products").select("price, active").eq("slug", course).maybeSingle();
-        if (prod && prod.active === false) return res.status(400).json({ error: "এই কোর্সটি এখন Enroll করা যাচ্ছে না" });
-        if (prod && Number(prod.price) > 0) baseAmount = Number(prod.price);
-      } catch (e) {}
-    }
+    const resolved = await resolveBaseAmount(course);
+    if (resolved.error) return res.status(400).json({ error: resolved.error });
+    const baseAmount = resolved.baseAmount;
     if (!baseAmount || baseAmount < 1) return res.status(400).json({ error: "Course unavailable" });
 
     let amount = baseAmount;
     if (promoCode) {
-      let applied = false;
-      try {
-        const { data: promo } = await supabase.from("promo_codes").select("*").eq("code", promoCode).eq("active", true).maybeSingle();
-        if (promo && Number(promo.discount_percent) > 0) {
-          amount = Math.round(amount - (amount * Number(promo.discount_percent)) / 100);
-          applied = true;
-        }
-      } catch (e) {}
-      if (!applied && BUILTIN_PROMOS[promoCode]) {
-        const rule = BUILTIN_PROMOS[promoCode];
-        amount = rule.type === "percent" ? Math.round(amount - (amount * rule.value) / 100) : Math.max(99, amount - rule.value);
-      }
+      const ev = await evaluatePromo(promoCode, course, baseAmount);
+      if (ev.valid) amount = ev.finalAmount;
     }
 
     const cus_email = rawEmail || (contact.includes("@") ? contact : "no-email@hypervisionbd.com");

@@ -107,13 +107,21 @@
   };
 
   var DEFAULT_COURSES = [
-    { id: '2d-animation', slug: 'course-2d-animation', url: '/course-2d-animation', order: 1, badge: 'নতুন · ফ্রি সাবস্ক্রিপশন 🎁', bnTitle: '2D অ্যানিমেশন কমপ্লিট AI কোর্স', subtitle: '১০–১৫ মিনিটের কাজে AI দিয়ে ২–৩+ মিনিটের ফুল 2D অ্যানিমেশন, স্ক্রিপ্ট, হাই-কোয়ালিটি ভয়েস ও এডিটিং।', regularPrice: 800, price: 399, repoBanner: '/banner-long-short.webp', avgIncome: '৳১৫,০০০ – ৳৪৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: '2d-animation', slug: 'course-2d-animation', url: '/course-2d-animation', order: 1, badge: 'নতুন · ১৫ দিন Gemini Pro 🎁', bnTitle: '2D অ্যানিমেশন কমপ্লিট AI কোর্স', subtitle: '১০–১৫ মিনিটে ফুল 2D অ্যানিমেশন + ১৫ দিনের Gemini Pro / Google AI Pro ফ্রি সাবস্ক্রিপশন (শুধুমাত্র Gemini App-এ)।', regularPrice: 800, price: 399, repoBanner: '/banner-long-short.webp', avgIncome: '৳১৫,০০০ – ৳৪৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'snake-comedy', slug: 'course-snake-comedy', url: '/course-snake-comedy', order: 2, badge: 'ভাইরাল · নতুন কোর্স 🔥', bnTitle: 'স্নেক কমেডি শর্টস (Snake Comedy) কোর্স', subtitle: 'মাস্টার চ্যাটিং প্রম্পট দিয়ে কম সময়ে হাই-কোয়ালিটি ভাইরাল কমেডি ভিডিও তৈরি ও আপলোড।', regularPrice: 600, price: 299, repoBanner: '/banner-short.webp', avgIncome: '৳১২,০০০ – ৳৩৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'bundle', slug: 'course-bundle', url: '/course-bundle', order: 3, badge: 'সবচেয়ে জনপ্রিয়', bnTitle: 'লং + শর্ট 3D AI অ্যানিমেশন কমপ্লিট বান্ডেল', subtitle: 'ফেসবুক রিলস, শর্টস এবং ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D গল্প বানানোর সম্পূর্ণ রোডম্যাপ।', regularPrice: 1500, price: 999, repoBanner: '/banner-long-short.webp', avgIncome: '৳২৫,০০০ – ৳৭০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'short', slug: 'course-short', url: '/course-short', order: 4, badge: 'বেস্ট সেলার', bnTitle: 'শর্ট ভিডিও (Reels / Shorts / TikTok) 3D কোর্স', subtitle: 'AI দিয়ে ভাইরাল 3D শর্টস ও রিলস ভিডিও তৈরি, ভয়েসওভার ও এডিটিংয়ের সম্পূর্ণ কোর্স।', regularPrice: 800, price: 499, repoBanner: '/banner-short.webp', avgIncome: '৳১০,০০০ – ৳৩০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
-    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'ট্রেন্ডিং', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন অ্যানিমেশন', subtitle: 'AI Kids Comedy ভিডিও আইডিয়া, ক্যারেক্টার কনসিস্টেন্সি, ভয়েস ও আপলোড—সম্পূর্ণ কোর্স।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
+    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'ট্রেন্ডিং', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন অ্যানিমেশন', subtitle: 'AI Kids Comedy ভিডিও আইডিয়া, ক্যারেক্টার কনসিস্টেন্সি, ভয়েস ও আপলোড—সম্পূর্ণ কোর্স।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: 'long', slug: 'course-long', url: '/course-long', order: 6, badge: 'প্রো কোর্স', bnTitle: 'লং ভিডিও (১৬:৯ সিনেমাটিক 3D স্টোরি) কোর্স', subtitle: 'ইউটিউব ও ফেসবুকের জন্য ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D অ্যানিমেশন গল্প বানানোর সম্পূর্ণ কোর্স।', regularPrice: 1200, price: 799, repoBanner: '/banner-long-short.webp', avgIncome: '৳২০,০০০ – ৳৫৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
   ];
 
+  function withAllSixCourses(list) {
+    var arr = Array.isArray(list) ? list.slice() : DEFAULT_COURSES.slice();
+    var hasLong = arr.some(function(x){ return x && (x.id === 'long' || x.slug === 'course-long' || x.slug === 'long'); });
+    var longObj = DEFAULT_COURSES.find(function(x){ return x.id === 'long'; });
+    if (!hasLong && longObj) arr.push(Object.assign({}, longObj));
+    return arr;
+  }
   function esc(v){ var d=document.createElement('div'); d.textContent=String(v||''); return d.innerHTML; }
   function hvbImg(u){ u=String(u||'').trim(); var m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|thumbnail\?id=)([-\w]{20,})/); return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1200':u; }
   function money(v){ return Number(v||0) === 0 ? 'ফ্রি' : '৳' + Number(v||0).toLocaleString('bn-BD'); }
@@ -167,7 +175,7 @@
     if (cRaw) {
       var cObj = JSON.parse(cRaw);
       if (cObj && Array.isArray(cObj.courses) && cObj.courses.length) {
-        renderAll(cObj.courses);
+        renderAll(withAllSixCourses(cObj.courses));
         renderedFromCache = true;
       }
     }
@@ -180,7 +188,7 @@
     .then(function(data){
       if (data && data.cms) {
         try { localStorage.setItem('hvb_live_cms_cache', JSON.stringify(data.cms)); } catch (e) {}
-        if (Array.isArray(data.cms.courses) && data.cms.courses.length) { renderAll(data.cms.courses); return; }
+        if (Array.isArray(data.cms.courses) && data.cms.courses.length) { renderAll(withAllSixCourses(data.cms.courses)); return; }
       }
       if (!renderedFromCache) renderAll(DEFAULT_COURSES);
     }).catch(function(){ if (!renderedFromCache) renderAll(DEFAULT_COURSES); });
