@@ -6,12 +6,23 @@
   <title>সব কোর্স | Hyper Vision Bangla</title>
   <meta name="description" content="Hyper Vision Bangla-এর সকল AI ভিডিও ও 2D/3D অ্যানিমেশন কোর্স। প্রতিটি কোর্সের আলাদা বিস্তারিত পেজ ও ফ্রি লেসন।" />
   <link rel="canonical" href="https://www.hypervisionbd.com/courses" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Hyper Vision Bangla" />
+  <meta property="og:title" content="সব কোর্স | Hyper Vision Bangla — AI 2D &amp; 3D Animation" />
+  <meta property="og:description" content="Hyper Vision Bangla-এর ৬টি রেকর্ডেড AI অ্যানিমেশন কোর্স। ৬ মাসের অ্যাক্সেস, bKash/Nagad/Rocket অটো পেমেন্ট।" />
+  <meta property="og:url" content="https://www.hypervisionbd.com/courses" />
+  <meta property="og:image" content="https://www.hypervisionbd.com/hvb-og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="সব কোর্স | Hyper Vision Bangla" />
+  <meta name="twitter:description" content="৬টি রেকর্ডেড AI অ্যানিমেশন কোর্স — ৬ মাসের অ্যাক্সেস ও বাংলা সাপোর্ট।" />
+  <meta name="twitter:image" content="https://www.hypervisionbd.com/hvb-og.png" />
+
   <link rel="icon" type="image/png" href="/hvb-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background: #05070E; color: #F1F5F9; }
     .font-display { font-family: 'Sora', 'Hind Siliguri', sans-serif; }
@@ -72,7 +83,7 @@
       <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> HVB PREMIUM COURSES
     </span>
     <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-3">আপনার পছন্দের AI ভিডিও কোর্স বেছে নিন</h1>
-    <p class="text-slate-400 text-sm sm:text-base">প্রতিটি কোর্সে ক্লিক করলে আলাদা সম্পূর্ণ বিস্তারিত পেজ ওপেন হবে। সব কোর্সেই লাইফটাইম অ্যাক্সেস ও বাংলা সাপোর্ট রয়েছে।</p>
+    <p class="text-slate-400 text-sm sm:text-base">প্রতিটি কোর্সে ক্লিক করলে আলাদা সম্পূর্ণ বিস্তারিত পেজ ওপেন হবে। সব কোর্স সম্পূর্ণ রেকর্ডেড — প্রতিটি কোর্সে ৬ মাসের অ্যাক্সেস ও বাংলা সাপোর্ট রয়েছে।</p>
   </div>
 
   <div id="courseGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -146,7 +157,7 @@
       el.className = 'lux-card rounded-2xl overflow-hidden flex flex-col';
       el.innerHTML =
         '<a href="' + esc(href) + '" class="relative aspect-video bg-[#070B14] block overflow-hidden">' +
-          '<img src="' + esc(hvbImg(thumb)) + '" alt="' + esc(title) + '" class="w-full h-full object-cover" loading="lazy">' +
+          '<img src="' + esc(hvbImg(thumb)) + '" alt="' + esc(title) + '" width="520" height="292" class="w-full h-full object-cover" loading="lazy" decoding="async">' +
           '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/90 text-slate-950">' + esc(c.badge || 'কোর্স') + '</span>' +
         '</a>' +
         '<div class="p-5 flex-1 flex flex-col">' +
@@ -164,7 +175,7 @@
     var freeEl = document.createElement('article');
     freeEl.className = 'lux-card rounded-2xl overflow-hidden flex flex-col';
     freeEl.innerHTML =
-      '<a href="/free-lesson" class="relative aspect-video bg-[#070B14] block overflow-hidden"><img src="/hvb-og.png" alt="ফ্রি লেসন" class="w-full h-full object-cover" loading="lazy"><span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950">ফ্রি</span></a>' +
+      '<a href="/free-lesson" class="relative aspect-video bg-[#070B14] block overflow-hidden"><img src="/hvb-og.png" alt="ফ্রি লেসন" width="520" height="292" class="w-full h-full object-cover" loading="lazy" decoding="async"><span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950">ফ্রি</span></a>' +
       '<div class="p-5 flex-1 flex flex-col"><h2 class="font-display font-bold text-lg text-white leading-snug mb-2"><a href="/free-lesson">ফ্রি লেসন — কেনার আগে দেখে নিন</a></h2><p class="text-slate-400 text-sm leading-relaxed mb-5 flex-1">কোর্স কেনার আগে আমাদের শেখানোর মান ও ডেমো ক্লাস একদম ফ্রিতে দেখে নিন।</p><div class="pt-4 border-t border-white/10 flex items-center justify-between"><span class="font-display font-extrabold text-xl text-emerald-400">ফ্রি</span><a href="/free-lesson" class="btn-primary px-4 py-2 rounded-xl text-xs">ফ্রি দেখুন</a></div></div>';
     grid.appendChild(freeEl);
   }
@@ -193,7 +204,7 @@
       if (!renderedFromCache) renderAll(DEFAULT_COURSES);
     }).catch(function(){ if (!renderedFromCache) renderAll(DEFAULT_COURSES); });
 
-  if (window.lucide) lucide.createIcons();
+  document.addEventListener('DOMContentLoaded', function(){ if (window.lucide) lucide.createIcons(); });
 })();
 </script>
 <script src="/hvb-ref.js"></script>
