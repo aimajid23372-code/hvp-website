@@ -13,6 +13,24 @@ function daysAgoISO(n) {
   return new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
 }
 
+function logAdminError(action, err) {
+  const msg = err && err.message ? err.message : String(err || 'unknown error');
+  console.error('[api/admin] action=' + String(action || 'unknown') + ' error=' + msg);
+}
+
+async function safeSelect(table, orderCol, limitVal) {
+  const supabase = getSupabase();
+  const lim = Number(limitVal) || 500;
+  if (orderCol) {
+    const r1 = await supabase.from(table).select('*').order(orderCol, { ascending: false }).limit(lim);
+    if (!r1.error) return { data: r1.data || [], error: null };
+    logAdminError('safeSelect:' + table + ':order', r1.error);
+  }
+  const r2 = await supabase.from(table).select('*').limit(lim);
+  if (r2.error) logAdminError('safeSelect:' + table, r2.error);
+  return { data: r2.data || [], error: r2.error || null };
+}
+
 async function getSetting(key, fallback) {
   try {
     const { data } = await getSupabase().from('settings').select('value').eq('key', key).maybeSingle();
@@ -126,30 +144,46 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, saved: true, cms: merged });
     }
 
-    // 2. Dashboard Analytics (supports days: 1, 7, 30, 3650)
+    // 2. Dashboard Analytics (supports days: 1, 7, 30, 3650=All; never drops NULL created_at on All)
     if (action === 'dashboard') {
-      const days = Number(body.days) || 30;
-      const since = days >= 3000 ? '2020-01-01T00:00:00.000Z' : daysAgoISO(days);
-      const [{ data: orders }, { data: revs }, { data: wds }, { data: affs }] = await Promise.all([
-        supabase.from('orders').select('amount, status, course, customer_contact, created_at').gte('created_at', since),
-        supabase.from('reviews').select('status'),
-        supabase.from('withdraw_requests').select('status, amount'),
-        supabase.from('affiliates').select('ref_code'),
+      const days = Number(body.days) || 3650;
+      const isAll = days >= 3000;
+      const sinceMs = isAll ? 0 : (Date.now() - days * 24 * 60 * 60 * 1000);
+      const [ordRes, revRes, wdRes, affRes] = await Promise.all([
+        safeSelect('orders', 'created_at', 5000),
+        safeSelect('reviews', 'created_at', 1000),
+        safeSelect('withdraw_requests', 'created_at', 1000),
+        safeSelect('affiliates', null, 1000),
       ]);
-      const allOrders = orders || [];
-      const paid = allOrders.filter((o) => String(o.status || '').toLowerCase() === 'paid');
-      const pending = allOrders.filter((o) => String(o.status || '').toLowerCase() !== 'paid');
+      const rawOrders = ordRes.data || [];
+      const allOrders = isAll
+        ? rawOrders
+        : rawOrders.filter((o) => {
+            if (!o.created_at) return false;
+            const ts = Date.parse(o.created_at);
+            return Number.isFinite(ts) && ts >= sinceMs;
+          });
+      const paid = allOrders.filter((o) => String(o.status || '').toLowerCase().trim() === 'paid');
+      const pending = allOrders.filter((o) => String(o.status || '').toLowerCase().trim() !== 'paid');
       const revenue = paid.reduce((s, o) => s + Number(o.amount || 0), 0);
-      const customers = new Set(paid.map((o) => String(o.customer_contact || '').toLowerCase()).filter(Boolean)).size;
-      const pending_reviews = (revs || []).filter((r) => String(r.status || '').toLowerCase() !== 'approved').length;
-      const total_reviews = (revs || []).length;
-      const pending_withdraws = (wds || []).filter((w) => String(w.status || '').toLowerCase() === 'pending').length;
+      const customers = new Set(
+        paid.map((o) => String(o.linked_email || o.customer_contact || '').toLowerCase().trim()).filter(Boolean)
+      ).size;
+      const revs = revRes.data || [];
+      const wds = wdRes.data || [];
+      const affs = affRes.data || [];
+      const pending_reviews = revs.filter((r) => {
+        const st = String(r.status || 'approved').toLowerCase().trim();
+        return st === 'pending';
+      }).length;
+      const total_reviews = revs.length;
+      const pending_withdraws = wds.filter((w) => String(w.status || '').toLowerCase().trim() === 'pending').length;
 
       const byDayMap = {};
       const byCourseMap = {};
       paid.forEach((o) => {
-        const day = String(o.created_at || '').slice(0, 10);
-        if (day) byDayMap[day] = (byDayMap[day] || 0) + Number(o.amount || 0);
+        const day = String(o.created_at || '').slice(0, 10) || 'Earlier';
+        byDayMap[day] = (byDayMap[day] || 0) + Number(o.amount || 0);
         const c = String(o.course || 'unknown');
         if (!byCourseMap[c]) byCourseMap[c] = { course: c, count: 0, revenue: 0 };
         byCourseMap[c].count += 1;
@@ -159,6 +193,8 @@ module.exports = async (req, res) => {
       const top_courses = Object.values(byCourseMap).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
 
       return res.status(200).json({
+        ok: true,
+        days,
         revenue,
         total_orders: allOrders.length,
         paid_orders: paid.length,
@@ -167,7 +203,7 @@ module.exports = async (req, res) => {
         pending_reviews,
         total_reviews,
         pending_withdraws,
-        total_affiliates: (affs || []).length,
+        total_affiliates: affs.length,
         by_day,
         top_courses,
       });
@@ -244,14 +280,14 @@ module.exports = async (req, res) => {
 
     // 6. Orders
     if (action === 'ordersList') {
-      let q = supabase.from('orders').select('*');
+      const { data, error } = await safeSelect('orders', 'created_at', Number(body.limit) || 500);
+      if (error) return res.status(500).json({ ok: false, error: 'Orders load failed: ' + error.message });
+      let list = data || [];
       if (body.status && body.status !== 'all') {
-        if (body.status === 'paid') q = q.eq('status', 'paid');
-        else q = q.neq('status', 'paid');
+        if (body.status === 'paid') list = list.filter((o) => String(o.status || '').toLowerCase() === 'paid');
+        else list = list.filter((o) => String(o.status || '').toLowerCase() !== 'paid');
       }
-      const { data, error } = await q.order('created_at', { ascending: false }).limit(Number(body.limit) || 200);
-      if (error) return res.status(500).json({ error: error.message });
-      return res.status(200).json({ orders: data || [] });
+      return res.status(200).json({ ok: true, orders: list });
     }
     if (action === 'orderMarkPaid') {
       const { error } = await supabase.from('orders').update({ status: 'paid', payment_method: 'manual-admin' }).eq('id', body.id);
@@ -288,7 +324,7 @@ module.exports = async (req, res) => {
       { code: 'HVB50', type: 'fixed', value: 50, scope: 'all', final_preview: '-৳50', active: true, builtin: true, note: 'সব কোর্সে ৳50 ফিক্সড ছাড় (স্ট্যাকিং বন্ধ)' },
     ];
     if (action === 'promoList') {
-      const { data } = await supabase.from('promo_codes').select('*').order('created_at', { ascending: false });
+      const { data } = await safeSelect('promo_codes', 'created_at', 200);
       return res.status(200).json({ builtin_promos: BUILTIN_ADMIN_PROMOS, promos: data || [] });
     }
     if (action === 'promoSave') {
@@ -314,26 +350,41 @@ module.exports = async (req, res) => {
 
     // 8. Affiliates & Withdrawals (Full Student Affiliate Control)
     if (action === 'affiliateList') {
-      const { data, error } = await supabase.from('affiliates').select('*').order('created_at', { ascending: false });
-      if (error) return res.status(500).json({ error: error.message });
-      const out = [];
-      for (const a of data || []) {
-        let bal = { earned: 0, adjust: 0, paidOut: Number(a.paid_out || 0), pending: 0, totalSales: 0, orderCount: 0 };
-        try { bal = await affiliateBalance(a); } catch (err) {}
-        out.push({
+      const [affRes, ordRes, adjRes] = await Promise.all([
+        safeSelect('affiliates', 'created_at', 500),
+        safeSelect('orders', null, 5000),
+        safeSelect('affiliate_adjustments', null, 2000),
+      ]);
+      if (affRes.error) return res.status(500).json({ ok: false, error: 'Affiliates load failed: ' + affRes.error.message });
+      const paidOrders = (ordRes.data || []).filter((o) => String(o.status || '').toLowerCase().trim() === 'paid' && o.affiliate_ref);
+      const adjs = adjRes.data || [];
+      const out = (affRes.data || []).map((a) => {
+        const ref = String(a.ref_code || '').trim().toLowerCase();
+        const myOrders = paidOrders.filter((o) => String(o.affiliate_ref || '').trim().toLowerCase() === ref);
+        const totalSales = myOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+        const pct = Number(a.commission_percent || 20);
+        const earned = Math.round((totalSales * pct) / 100);
+        const adjust = adjs.filter((x) => String(x.ref_code || '').trim().toLowerCase() === ref).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const paidOut = Number(a.paid_out || 0);
+        return {
           ref_code: a.ref_code,
-          name: a.name,
-          contact: a.contact,
+          name: a.name || a.ref_code,
+          contact: a.contact || '',
           email: a.email || '',
           pay_method: a.pay_method || '',
           pay_account: a.pay_account || '',
-          commission_percent: a.commission_percent,
+          commission_percent: pct,
           active: a.active !== false,
-          created_at: a.created_at,
-          ...bal,
-        });
-      }
-      return res.status(200).json({ affiliates: out });
+          created_at: a.created_at || null,
+          totalSales,
+          earned,
+          adjust,
+          paidOut,
+          pending: earned + adjust - paidOut,
+          orderCount: myOrders.length,
+        };
+      });
+      return res.status(200).json({ ok: true, affiliates: out });
     }
     if (action === 'affiliateUpdate') {
       const upd = {};
@@ -403,7 +454,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ success: true });
     }
     if (action === 'withdrawList') {
-      const { data } = await supabase.from('withdraw_requests').select('*').order('created_at', { ascending: false });
+      const { data } = await safeSelect('withdraw_requests', 'created_at', 500);
       const minWithdraw = Number(await getSetting('min_withdraw', 500)) || 500;
       return res.status(200).json({ requests: data || [], min_withdraw: minWithdraw });
     }
@@ -470,6 +521,7 @@ module.exports = async (req, res) => {
 
     return res.status(400).json({ error: 'Invalid action: ' + action });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    logAdminError(req && req.body && req.body.action, err);
+    return res.status(500).json({ ok: false, error: 'Server error: ' + (err && err.message ? err.message : 'unknown') });
   }
 };
