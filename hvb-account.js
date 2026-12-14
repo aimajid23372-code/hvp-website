@@ -941,3 +941,42 @@
     setTimeout(restore, 30000);
   }, true);
 })();
+
+/* Batch8 pending overlay: full-screen large spinner on checkout submit (mobile+desktop, all checkout pages). Batch7 button spinner unchanged. No overlay on coupon apply or validation fail; hides on error/manual finish/modal close/pageshow/30s. */
+(function(){
+  if(window.__hvbCheckoutOverlayInit)return; window.__hvbCheckoutOverlayInit=true;
+  var overlay=null,hideTimer=null,observer=null,shownAt=0;
+  function ensure(){
+    if(overlay)return overlay;
+    var style=document.createElement('style');
+    style.textContent='#hvb-pending-overlay{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,7,14,.72);backdrop-filter:blur(6px);text-align:center;padding:24px;}#hvb-pending-overlay.show{display:flex;}#hvb-pending-overlay .hvb-big-spinner{width:72px;height:72px;border-radius:50%;border:6px solid rgba(0,229,255,.18);border-top-color:#00E5FF;border-right-color:#7C3AED;animation:hvbOverlaySpin .75s linear infinite;}@keyframes hvbOverlaySpin{to{transform:rotate(360deg);}}#hvb-pending-overlay .hvb-pending-title{font-size:1.35rem;font-weight:800;color:#fff;line-height:1.4;}#hvb-pending-overlay .hvb-pending-sub{font-size:.95rem;color:#A5F3FC;}@media (prefers-reduced-motion:reduce){#hvb-pending-overlay .hvb-big-spinner{animation-duration:1.6s;}}';
+    document.head.appendChild(style);
+    overlay=document.createElement('div'); overlay.id='hvb-pending-overlay'; overlay.setAttribute('role','status'); overlay.setAttribute('aria-live','polite'); overlay.setAttribute('aria-busy','true');
+    overlay.innerHTML='<div class="hvb-big-spinner" aria-hidden="true"></div><div class="hvb-pending-title">অপেক্ষা করুন, পেমেন্ট পেজ লোড হচ্ছে… (৩-৪ সেকেন্ড)</div><div class="hvb-pending-sub">পেজ বন্ধ করবেন না / আবার চাপ দেবেন না</div>';
+    document.body.appendChild(overlay); return overlay;
+  }
+  function hide(){ if(overlay)overlay.classList.remove('show'); if(hideTimer){clearTimeout(hideTimer);hideTimer=null;} if(observer){observer.disconnect();observer=null;} }
+  function show(form){
+    ensure().classList.add('show'); shownAt=Date.now();
+    if(hideTimer)clearTimeout(hideTimer); hideTimer=setTimeout(hide,30000);
+    if(observer)observer.disconnect();
+    observer=new MutationObserver(function(){
+      var modal=form.closest('[id*=checkout]');
+      if(modal&&modal.classList.contains('hidden')){hide();return;}
+      var status=form.querySelector('#hvb-checkout-status,[id*=checkout-status],[role=status]');
+      var txt=status?status.textContent||'':'';
+      if(/ব্যর্থ|error|WhatsApp|ম্যানুয়াল|manual|আবার চেষ্টা/i.test(txt)){hide();return;}
+      var btn=form.querySelector('#hvb-checkout-submit,#checkout-submit-btn,[data-checkout-submit],button[type=submit]');
+      if(btn&&!btn.disabled&&btn.getAttribute('aria-busy')!=='true'&&Date.now()-shownAt>800){hide();}
+    });
+    observer.observe(document.body,{attributes:true,childList:true,subtree:true,characterData:true,attributeFilter:['class','disabled','aria-busy','hidden','style']});
+  }
+  document.addEventListener('submit',function(e){
+    var form=e.target; if(!form||form.tagName!=='FORM')return;
+    var isCheckout=/checkout/i.test(form.id||'')||!!form.querySelector('[data-checkout-submit],#hvb-checkout-submit,#checkout-submit-btn');
+    if(!isCheckout)return;
+    if(form.checkValidity&&!form.checkValidity())return;
+    show(form);
+  },true);
+  window.addEventListener('pageshow',hide);
+})();
