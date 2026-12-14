@@ -7,12 +7,13 @@
   <link rel="icon" type="image/png" href="/hvb-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="/hvb-tw.v5.min.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background: #05070E; color: #F1F5F9; }
-    .font-display { font-family: 'Sora', 'Hind Siliguri', sans-serif; }
+    .font-display { font-family: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif; }
     .glass-nav { background: rgba(5, 7, 14, 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,0.08); }
     .lux-card { background: linear-gradient(180deg, rgba(17,24,39,0.9), rgba(9,13,24,0.96)); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 24px 60px -20px rgba(0,0,0,0.75); }
     .btn-primary { background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #fff; font-weight: 700; transition: filter .2s, transform .2s; }
@@ -119,10 +120,10 @@
   </div>
 </main>
 
-<script src="/hvb-account.js?v=20261122-3"></script>
+<script src="/hvb-account.js?v=20261122-3" defer></script>
 <script>
 (function(){
-  if (window.lucide) lucide.createIcons();
+  document.addEventListener('DOMContentLoaded', function(){ if (window.lucide) lucide.createIcons(); });
   var qs = new URLSearchParams(location.search);
   var next = (qs.get('next') || 'my-courses').replace(/^\/+/, '');
   var mode = qs.get('mode') === 'signup' ? 'signup' : 'login';

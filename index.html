@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="/hvb-tw.v5.min.css" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <link rel="icon" href="/hvb-logo.png" type="image/png" />
   <title>Hyper Vision Bangla — AI 2D &amp; 3D Animation Courses</title>
   <meta name="description" content="মোবাইল দিয়েই AI 2D ও 3D অ্যানিমেশন শিখুন। রেকর্ডেড কোর্স, ৬ মাসের অ্যাক্সেস, bKash/Nagad/Rocket অটো পেমেন্ট। বান্ডেলে HVB650 দিয়ে ৳650।" />
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="canonical" href="https://www.hypervisionbd.com/" />
   <meta property="og:type" content="website" />
@@ -31,15 +31,15 @@
 :root {
   --bg-obsidian: #05070E; --bg-surface: #0B0F1A; --accent-cyan: #00E5FF; --accent-violet: #7C3AED;
   --text-primary: #F8FAFC; --border-hairline: rgba(255, 255, 255, 0.08);
-  --font-display: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif;
+  --font-body: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { max-width: 100vw; overflow-x: hidden; }
 body { background-color: var(--bg-obsidian); color: var(--text-primary); font-family: var(--font-body); line-height: 1.7; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, .font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
-.font-num { font-family: 'Plus Jakarta Sans', sans-serif; }
-.font-mono-num { font-family: 'JetBrains Mono', monospace; }
+.font-num { font-family: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif; }
+.font-mono-num { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 .ambient-canvas {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(65% 45% at 15% 8%, rgba(0,229,255,0.11) 0%, transparent 70%),
@@ -104,7 +104,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
         <span>শুরু করুন</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
-      <button type="button" id="mobile-nav-toggle" class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200" aria-label="Toggle menu">
+      <button type="button" id="mobile-nav-toggle" class="min-h-[44px] min-w-[44px] flex items-center justify-center lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200" aria-label="Toggle menu">
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
     </div>
@@ -211,7 +211,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
             <span class="text-slate-300">মাসে আপনার লিংক থেকে কোর্স বিক্রি:</span>
             <span id="aff-sales-label" class="font-bold text-emerald-300 font-num">20 টি কোর্স</span>
           </div>
-          <input id="aff-sales-slider" type="range" min="5" max="150" value="20" class="hvb-slider" />
+          <input id="aff-sales-slider" aria-label="মাসিক অ্যাফিলিয়েট কোর্স বিক্রি সংখ্যা" type="range" min="5" max="150" value="20" class="hvb-slider" />
           <div class="grid grid-cols-2 gap-3">
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
               <div class="text-xs text-slate-400">মাসিক অ্যাফিলিয়েট আয় (২০%)</div>
@@ -237,7 +237,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
             <span class="text-slate-300">মাসিক আনুমানিক ভিউ:</span>
             <span id="fb-views-label" class="font-bold text-cyan-300 font-num">5 লাখ ভিউ</span>
           </div>
-          <input id="fb-views-slider" type="range" min="1" max="50" value="5" class="hvb-slider" />
+          <input id="fb-views-slider" aria-label="মাসিক ফেসবুক ভিউ সংখ্যা" type="range" min="1" max="50" value="5" class="hvb-slider" />
           <div class="grid grid-cols-2 gap-3">
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
               <div class="text-xs text-slate-400">মাসিক আয় (USD)</div>
@@ -376,7 +376,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
 </main>
 
 <!-- RICH 4-COLUMN NEXTGEN-STYLE FOOTER -->
-<footer class="border-t border-white/10 bg-[#04060C] mt-14 pt-12 pb-8 px-4 sm:px-6 lg:px-8">
+<footer class="border-t border-white/10 bg-[#04060C] mt-14 pt-12 pb-20 sm:pb-8 px-4 sm:px-6 lg:px-8">
   <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10 text-xs">
     <div class="space-y-3">
       <div class="flex items-center gap-2.5">
@@ -453,7 +453,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
         <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-semibold">১০০% ইনস্ট্যান্ট কোর্স অ্যাকসেস</span>
         <h3 id="cm-title" class="text-lg font-bold text-white mt-1.5"></h3>
       </div>
-      <button type="button" id="cm-close" class="p-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <button type="button" id="cm-close" aria-label="চেকআউট বন্ধ করুন" class="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div class="flex items-baseline gap-2 mb-4 pb-3 border-b border-white/10">
       <span id="cm-price" class="text-3xl font-extrabold font-num text-cyan-300"></span>
@@ -514,7 +514,7 @@ function switchIncTab(t) {
     { id: 'snake-comedy', slug: 'course-snake-comedy', url: '/course-snake-comedy', order: 2, badge: 'ভাইরাল · নতুন কোর্স 🔥', category: 'comedy', bnTitle: 'স্নেক কমেডি শর্টস (Snake Comedy) কোর্স', subtitle: 'মাস্টার চ্যাটিং প্রম্পট দিয়ে কম সময়ে হাই-কোয়ালিটি ভাইরাল কমেডি ভিডিও তৈরি ও আপলোড।', regularPrice: 600, price: 299, repoBanner: '/banner-short.webp', avgIncome: '৳১২,০০০ – ৳৩৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'bundle', slug: 'course-bundle', url: '/course-bundle', order: 3, badge: 'বেস্টসেলার · ১২ মডিউল', category: 'bundle', bnTitle: 'লং + শর্ট 3D AI অ্যানিমেশন বান্ডেল', subtitle: 'ফেসবুক রিলস, শর্টস এবং ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D গল্প বানানোর সম্পূর্ণ A-to-Z রোডম্যাপ।', regularPrice: 1500, price: 999, repoBanner: '/banner-long-short.webp', avgIncome: '৳২৫,০০০ – ৳৭০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'short', slug: 'course-short', url: '/course-short', order: 4, badge: 'পপুলার · ৭ মডিউল', category: 'short', bnTitle: 'শর্ট ভিডিও (Reels / Shorts) 3D কোর্স', subtitle: 'মাত্র ৩০–৬০ সেকেন্ডের ভাইরাল 3D অ্যানিমেশন রিলস ও শর্টস বানিয়ে দ্রুত ফলোয়ার ও আয়।', regularPrice: 800, price: 499, repoBanner: '/banner-short.webp', avgIncome: '৳১০,০০০ – ৳৩০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
-    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'কিডস নিশ · ৬ মডিউল', category: 'comedy', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন কোর্স', subtitle: 'মজার টকিং বিড়াল ও দুষ্টু বাচ্চার 3D কিডস কমেডি কার্টুন বানিয়ে দ্রুত ভাইরাল হোন।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'কিডস নিশ · ৬ মডিউল', category: 'comedy', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন কোর্স', subtitle: 'মজার টকিং বিড়াল ও দুষ্টু বাচ্চার 3D কিডস কমেডি কার্টুন বানিয়ে দ্রুত ভাইরাল হোন।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy-800.webp', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'long', slug: 'course-long', url: '/course-long', order: 6, badge: 'প্রো কোর্স · ৯ মডিউল', category: 'long', bnTitle: 'লং ভিডিও (১৬:৯ সিনেমাটিক 3D স্টোরি) কোর্স', subtitle: 'ইউটিউব ও ফেসবুকের জন্য ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D অ্যানিমেশন গল্প বানানোর সম্পূর্ণ কোর্স।', regularPrice: 1200, price: 799, repoBanner: '/banner-long-short.webp', avgIncome: '৳২০,০০০ – ৳৫৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
   ];
   const LONG_COURSE_FALLBACK = DEFAULT_COURSES.find(x => x.id === 'long');
@@ -551,7 +551,7 @@ function switchIncTab(t) {
       if (c.showAffiliateIncome !== false) incTags.push('Affiliate ' + (c.affiliatePct || 20) + '%');
       return `<article data-course-cat="${esc(c.category || 'short')}" style="${show}" class="course-card lux-card rounded-2xl overflow-hidden flex flex-col">
         <a href="${esc(href)}" class="relative aspect-video overflow-hidden bg-[#070B14] block">
-          <img src="${esc(imgSrc)}" width="520" height="292" alt="${esc(c.bnTitle)}" class="w-full h-full object-cover transition duration-500 hover:scale-105" loading="${idx < 2 ? 'eager' : 'lazy'}" ${idx === 0 ? 'fetchpriority="high"' : ''} decoding="async" />
+          <img src="${esc(imgSrc)}" ${imgSrc === '/banner-long-short.webp' ? 'srcset="/banner-long-short-480.webp 480w, /banner-long-short.webp 520w" sizes="(max-width:640px) 92vw, 380px"' : imgSrc === '/banner-short.webp' ? 'srcset="/banner-short-480.webp 480w, /banner-short.webp 520w" sizes="(max-width:640px) 92vw, 380px"' : imgSrc === '/ai-kids-comedy-800.webp' ? 'srcset="/ai-kids-comedy-480.webp 480w, /ai-kids-comedy-800.webp 800w" sizes="(max-width:640px) 92vw, 380px"' : ''} width="520" height="292" alt="${esc(c.bnTitle)}" class="w-full h-full object-cover transition duration-500 hover:scale-105" loading="${idx < 2 ? 'eager' : 'lazy'}" ${idx === 0 ? 'fetchpriority="high"' : ''} decoding="async" />
           <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#05070E]/85 border border-cyan-400/35 text-cyan-200">${esc(c.badge || 'কোর্স')}</span>
           ${disc > 0 ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-num font-bold bg-emerald-500 text-[#040711]">${disc}% ছাড়</span>` : ''}
         </a>
@@ -791,8 +791,7 @@ function switchIncTab(t) {
   document.addEventListener('DOMContentLoaded', function(){ if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); });
 })();
 </script>
-<script src="/hvb-ref.js"></script>
-<script src="/hvb-account.js?v=20261122-3"></script>
-<script src="/hvb-site-settings.js"></script>
+<script src="/hvb-ref.js" defer></script>
+<script src="/hvb-account.js?v=20261122-3" defer></script>
 </body>
 </html>
