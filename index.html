@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="7ChnltkltJVMSlTha9NE0-KTVMc8YxrdG8TFr6P7K3U" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=optional" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=optional" /></noscript>
   <link rel="stylesheet" href="/hvb-tw.v5.min.css" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <link rel="icon" href="/hvb-logo.png" type="image/png" />
@@ -28,6 +29,17 @@
   {"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Hyper Vision Bangla","url":"https://www.hypervisionbd.com","logo":"https://www.hypervisionbd.com/hvb-logo.png","sameAs":["https://www.facebook.com/share/197Vtpdui9/","https://www.tiktok.com/@hypervisionbangla"]},{"@type":"WebSite","name":"Hyper Vision Bangla","url":"https://www.hypervisionbd.com"}]}
   </script>
   <style>
+@font-face {
+  font-family: 'Hind Siliguri Fallback';
+  src: local('Noto Sans Bengali'), local('Arial'), local('Roboto'), local('Segoe UI');
+  size-adjust: 98%;
+  ascent-override: 95%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+[data-lucide] { display: inline-block; flex-shrink: 0; }
+header.glass-nav { contain: layout style; }
+.course-card { min-height: 430px; }
 :root {
   --bg-obsidian: #05070E; --bg-surface: #0B0F1A; --accent-cyan: #00E5FF; --accent-violet: #7C3AED;
   --text-primary: #F8FAFC; --border-hairline: rgba(255, 255, 255, 0.08);
@@ -49,7 +61,7 @@ h1, h2, h3, h4, .font-display { font-family: var(--font-display); letter-spacing
 .lux-card { background: linear-gradient(180deg, rgba(17, 24, 39, 0.76) 0%, rgba(11, 15, 26, 0.95) 100%); border: 1px solid var(--border-hairline); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .lux-card:hover { border-color: rgba(0, 229, 255, 0.36); box-shadow: 0 20px 50px -20px rgba(0, 229, 255, 0.22); }
 .gradient-text { background: linear-gradient(110deg, #FFFFFF 10%, var(--accent-cyan) 55%, #C084FC 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.btn-primary { background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-violet) 100%); color: #040711; font-weight: 700; transition: transform .2s ease, filter .2s ease; box-shadow: 0 10px 30px -8px rgba(0, 229, 255, 0.42); }
+.btn-primary { background: linear-gradient(135deg, #22D3EE 0%, #38BDF8 100%); color: #040711; font-weight: 700; transition: transform .2s ease, filter .2s ease; box-shadow: 0 10px 30px -8px rgba(0, 229, 255, 0.42); }
 .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
 .btn-secondary { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.13); color: #F8FAFC; transition: background .2s ease, border-color .2s ease; }
 .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); }
@@ -86,7 +98,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
       </div>
     </a>
 
-    <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+    <nav aria-label="প্রধান নেভিগেশন" class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
       <a href="/courses" class="hover:text-cyan-300 transition">সব কোর্স</a>
       <a href="/affiliate" class="hover:text-cyan-300 transition">ইনকাম ও অ্যাফিলিয়েট</a>
       <a href="/reviews" class="hover:text-cyan-300 transition">রিভিউ (5.0★)</a>
@@ -104,7 +116,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
         <span>শুরু করুন</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
-      <button type="button" id="mobile-nav-toggle" class="min-h-[44px] min-w-[44px] flex items-center justify-center lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200" aria-label="Toggle menu">
+      <button type="button" id="mobile-nav-toggle" class="min-h-[44px] min-w-[44px] flex items-center justify-center lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="mobile-nav-drawer">
         <i data-lucide="menu" class="w-5 h-5"></i>
       </button>
     </div>
@@ -173,12 +185,12 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
     </div>
 
     <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2 mb-6 pb-1 -mx-1 px-1" role="group">
-      <button type="button" data-cat-filter="all" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">সব কোর্স (<span id="hvb-total-count">৬</span>)</button>
-      <button type="button" data-cat-filter="2d" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">2D অ্যানিমেশন 🔥</button>
-      <button type="button" data-cat-filter="comedy" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">কমেডি শর্টস 🔥</button>
-      <button type="button" data-cat-filter="bundle" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং + শর্ট বান্ডেল</button>
-      <button type="button" data-cat-filter="short" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">3D শর্টস</button>
-      <button type="button" data-cat-filter="long" class="cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং ভিডিও (১৬:৯)</button>
+      <button type="button" data-cat-filter="all" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">সব কোর্স (<span id="hvb-total-count">৬</span>)</button>
+      <button type="button" data-cat-filter="2d" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">2D অ্যানিমেশন 🔥</button>
+      <button type="button" data-cat-filter="comedy" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">কমেডি শর্টস 🔥</button>
+      <button type="button" data-cat-filter="bundle" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং + শর্ট বান্ডেল</button>
+      <button type="button" data-cat-filter="short" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">3D শর্টস</button>
+      <button type="button" data-cat-filter="long" class="cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">লং ভিডিও (১৬:৯)</button>
     </div>
 
     <div id="hvb-courses-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -193,8 +205,8 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
           <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">২টি উপায়ে আয় করুন — কোর্স কেনার সাথে সাথেই!</h2>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 self-start">
-          <button type="button" id="incTabAff" onclick="switchIncTab('aff')" class="px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">⚡ অ্যাফিলিয়েট আয় (সাথে সাথে)</button>
-          <button type="button" id="incTabFb" onclick="switchIncTab('fb')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-300">📱 Facebook মনিটাইজেশন</button>
+          <button type="button" id="incTabAff" onclick="switchIncTab('aff')" class="min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">⚡ অ্যাফিলিয়েট আয় (সাথে সাথে)</button>
+          <button type="button" id="incTabFb" onclick="switchIncTab('fb')" class="min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-slate-300">📱 Facebook মনিটাইজেশন</button>
         </div>
       </div>
 
@@ -262,7 +274,11 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
       </div>
       <a href="/reviews" class="px-4 py-2 rounded-xl btn-secondary text-xs font-bold shrink-0">সব রিভিউ দেখুন →</a>
     </div>
-    <div id="home-reviews-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div id="home-reviews-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" style="min-height:220px;">
+      <div class="lux-card rounded-2xl p-5 animate-pulse" style="min-height:200px;"><div class="h-4 bg-white/10 rounded w-1/3 mb-3"></div><div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-3/4"></div></div>
+      <div class="lux-card rounded-2xl p-5 animate-pulse" style="min-height:200px;"><div class="h-4 bg-white/10 rounded w-1/3 mb-3"></div><div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-3/4"></div></div>
+      <div class="lux-card rounded-2xl p-5 animate-pulse" style="min-height:200px;"><div class="h-4 bg-white/10 rounded w-1/3 mb-3"></div><div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-3/4"></div></div>
+    </div>
   </section>
 
   <!-- 4. SIMPLE 3-STEP ENROLLMENT -->
@@ -396,31 +412,31 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
     </div>
 
     <div>
-      <h4 class="font-bold text-white text-sm mb-3">জনপ্রিয় কোর্সসমূহ</h4>
-      <ul class="space-y-2 text-slate-400">
-        <li><a href="/course-2d-animation" class="hover:text-cyan-300">2D Animation Complete AI Course</a></li>
-        <li><a href="/course-snake-comedy" class="hover:text-cyan-300">Snake-People Comedy Shorts</a></li>
-        <li><a href="/course-bundle" class="hover:text-cyan-300">Long + Short 3D Bundle</a></li>
-        <li><a href="/course-short" class="hover:text-cyan-300">Short Video 3D Course</a></li>
-        <li><a href="/ai-kids-comedy" class="hover:text-cyan-300">AI Kids Comedy Course</a></li>
+      <h3 class="font-bold text-white text-sm mb-3">জনপ্রিয় কোর্সসমূহ</h3>
+      <ul class="space-y-1 text-slate-400">
+        <li><a href="/course-2d-animation" class="inline-block py-1 hover:text-cyan-300">2D Animation Complete AI Course</a></li>
+        <li><a href="/course-snake-comedy" class="inline-block py-1 hover:text-cyan-300">Snake-People Comedy Shorts</a></li>
+        <li><a href="/course-bundle" class="inline-block py-1 hover:text-cyan-300">Long + Short 3D Bundle</a></li>
+        <li><a href="/course-short" class="inline-block py-1 hover:text-cyan-300">Short Video 3D Course</a></li>
+        <li><a href="/ai-kids-comedy" class="inline-block py-1 hover:text-cyan-300">AI Kids Comedy Course</a></li>
       </ul>
     </div>
 
     <div>
-      <h4 class="font-bold text-white text-sm mb-3">গুরুত্বপূর্ণ পেজ</h4>
-      <ul class="space-y-2 text-slate-400">
-        <li><a href="/courses" class="hover:text-cyan-300">সব কোর্স</a></li>
-        <li><a href="/affiliate" class="hover:text-cyan-300">অ্যাফিলিয়েট ও ইনকাম</a></li>
-        <li><a href="/reviews" class="hover:text-cyan-300">শিক্ষার্থীদের রিভিউ</a></li>
-        <li><a href="/free-lesson" class="hover:text-cyan-300">ফ্রি লেসন</a></li>
-        <li><a href="/my-courses" class="hover:text-cyan-300">আমার কোর্স ড্যাশবোর্ড</a></li>
-        <li><a href="/about" class="hover:text-cyan-300">আমাদের সম্পর্কে</a></li>
-        <li><a href="/refund" class="hover:text-cyan-300">রিফান্ড ও অ্যাকসেস পলিসি</a></li>
+      <h3 class="font-bold text-white text-sm mb-3">গুরুত্বপূর্ণ পেজ</h3>
+      <ul class="space-y-1 text-slate-400">
+        <li><a href="/courses" class="inline-block py-1 hover:text-cyan-300">সব কোর্স</a></li>
+        <li><a href="/affiliate" class="inline-block py-1 hover:text-cyan-300">অ্যাফিলিয়েট ও ইনকাম</a></li>
+        <li><a href="/reviews" class="inline-block py-1 hover:text-cyan-300">শিক্ষার্থীদের রিভিউ</a></li>
+        <li><a href="/free-lesson" class="inline-block py-1 hover:text-cyan-300">ফ্রি লেসন</a></li>
+        <li><a href="/my-courses" class="inline-block py-1 hover:text-cyan-300">আমার কোর্স ড্যাশবোর্ড</a></li>
+        <li><a href="/about" class="inline-block py-1 hover:text-cyan-300">আমাদের সম্পর্কে</a></li>
+        <li><a href="/refund" class="inline-block py-1 hover:text-cyan-300">রিফান্ড ও অ্যাকসেস পলিসি</a></li>
       </ul>
     </div>
 
     <div class="space-y-3">
-      <h4 class="font-bold text-white text-sm">নিরাপদ পেমেন্ট ও সাপোর্ট</h4>
+      <h3 class="font-bold text-white text-sm">নিরাপদ পেমেন্ট ও সাপোর্ট</h3>
       <div class="flex flex-wrap gap-1.5">
         <span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-400/30 text-pink-300 font-bold">bKash</span>
         <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold">Nagad</span>
@@ -437,10 +453,10 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
 </footer>
 
 <div class="fixed bottom-4 right-3 sm:right-4 z-40 flex items-center gap-2">
-  <a href="https://wa.me/8801948520271" target="_blank" rel="noopener" aria-label="WhatsApp Support" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-[#042410] text-xs font-extrabold shadow-xl transition">
+  <a href="https://wa.me/8801948520271" target="_blank" rel="noopener" aria-label="WhatsApp সাপোর্ট" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-[#042410] text-xs font-extrabold shadow-xl transition">
     <span>WhatsApp</span>
   </a>
-  <a href="https://m.me/hypervisionbangla" target="_blank" rel="noopener" aria-label="Messenger Support" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-bold shadow-xl transition">
+  <a href="https://m.me/hypervisionbangla" target="_blank" rel="noopener" aria-label="Facebook Messenger সাপোর্ট" style="background-color:#0066CC;" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full text-white text-xs font-bold shadow-xl transition">
     <span>Messenger</span>
   </a>
 </div>
@@ -451,7 +467,7 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
     <div class="flex items-start justify-between gap-3 mb-3">
       <div>
         <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-semibold">১০০% ইনস্ট্যান্ট কোর্স অ্যাকসেস</span>
-        <h3 id="cm-title" class="text-lg font-bold text-white mt-1.5"></h3>
+        <h3 id="cm-title" class="text-lg font-bold text-white mt-1.5">কোর্স এনরোলমেন্ট</h3>
       </div>
       <button type="button" id="cm-close" aria-label="চেকআউট বন্ধ করুন" class="min-h-[44px] min-w-[44px] flex items-center justify-center p-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
@@ -461,21 +477,21 @@ input[type="range"].hvb-slider::-webkit-slider-thumb { -webkit-appearance: none;
     </div>
     <form id="hvb-checkout-form" class="space-y-3.5">
       <div>
-        <label class="block text-xs text-slate-300 mb-1">আপনার পূর্ণ নাম *</label>
+        <label for="cm-name" class="block text-xs text-slate-300 mb-1">আপনার পূর্ণ নাম *</label>
         <input id="cm-name" required placeholder="যেমন: শাকিল আহমেদ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#070B14] border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs text-slate-300 mb-1">মোবাইল নাম্বার *</label>
+          <label for="cm-phone" class="block text-xs text-slate-300 mb-1">মোবাইল নাম্বার *</label>
           <input id="cm-phone" required placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#070B14] border border-white/10 text-sm text-white font-num focus:border-cyan-400 focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">ইমেইল অ্যাড্রেস *</label>
+          <label for="cm-email" class="block text-xs text-slate-300 mb-1">ইমেইল অ্যাড্রেস *</label>
           <input id="cm-email" type="email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#070B14] border border-white/10 text-sm text-white focus:border-cyan-400 focus:outline-none" />
         </div>
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">কুপন কোড (ঐচ্ছিক — বান্ডেলে HVB650 অথবা HVB50)</label>
+        <label for="cm-coupon" class="block text-xs text-slate-300 mb-1">কুপন কোড (ঐচ্ছিক — বান্ডেলে HVB650 অথবা HVB50)</label>
         <div class="flex gap-2">
           <input id="cm-coupon" placeholder="কুপন লিখুন" class="flex-1 px-3.5 py-2 rounded-xl bg-[#070B14] border border-white/10 text-sm text-white font-mono-num uppercase focus:border-cyan-400 focus:outline-none" />
           <button type="button" id="cm-apply-coupon" class="px-4 py-2 rounded-xl btn-secondary text-xs font-semibold">Apply</button>
@@ -504,8 +520,8 @@ function switchIncTab(t) {
   const isAff = t === 'aff';
   document.getElementById('incPaneAff').classList.toggle('hidden', !isAff);
   document.getElementById('incPaneFb').classList.toggle('hidden', isAff);
-  document.getElementById('incTabAff').className = isAff ? 'px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-300';
-  document.getElementById('incTabFb').className = !isAff ? 'px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-300';
+  document.getElementById('incTabAff').className = isAff ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-slate-300';
+  document.getElementById('incTabFb').className = !isAff ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold text-slate-300';
 }
 
 (function () {
@@ -594,7 +610,7 @@ function switchIncTab(t) {
   } catch (e) {}
   if (!renderedFromCache) {
     const g = document.getElementById('hvb-courses-grid');
-    if (g) g.innerHTML = [1,2,3].map(() => '<div class="lux-card rounded-2xl overflow-hidden animate-pulse"><div class="aspect-video bg-white/5"></div><div class="p-4 space-y-3"><div class="h-5 bg-white/10 rounded w-3/4"></div><div class="h-3 bg-white/5 rounded w-full"></div><div class="h-9 bg-white/10 rounded-xl mt-4"></div></div></div>').join('');
+    if (g) g.innerHTML = [1,2,3,4,5,6].map(() => '<div class="course-card lux-card rounded-2xl overflow-hidden animate-pulse flex flex-col"><div class="aspect-video bg-white/5"></div><div class="p-4 flex-1 flex flex-col justify-between gap-3"><div class="space-y-2.5"><div class="h-5 bg-white/10 rounded w-3/4"></div><div class="h-3 bg-white/5 rounded w-full"></div><div class="h-6 bg-white/5 rounded-lg w-3/4 mt-2"></div></div><div class="pt-3 border-t border-white/10 space-y-3"><div class="h-7 bg-white/10 rounded w-1/3"></div><div class="grid grid-cols-2 gap-2"><div class="h-9 bg-white/5 rounded-xl"></div><div class="h-9 bg-white/10 rounded-xl"></div></div></div></div></div>').join('');
   }
 
   // Pull Live CMS (Courses + Homepage Section Visibility + Site Texts)
@@ -668,8 +684,8 @@ function switchIncTab(t) {
   const navToggle = document.getElementById('mobile-nav-toggle');
   const navDrawer = document.getElementById('mobile-nav-drawer');
   if (navToggle && navDrawer) {
-    navToggle.addEventListener('click', () => navDrawer.classList.toggle('hidden'));
-    navDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navDrawer.classList.add('hidden')));
+    navToggle.addEventListener('click', () => { const isHidden = navDrawer.classList.toggle('hidden'); navToggle.setAttribute('aria-expanded', String(!isHidden)); });
+    navDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navDrawer.classList.add('hidden'); navToggle.setAttribute('aria-expanded', 'false'); }));
   }
 
   // Category filter
@@ -678,7 +694,7 @@ function switchIncTab(t) {
       currentFilter = btn.getAttribute('data-cat-filter');
       document.querySelectorAll('.cat-filter-btn').forEach(b => {
         const active = b === btn;
-        b.className = 'cat-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border ' +
+        b.className = 'cat-filter-btn shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border ' +
           (active ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40' : 'bg-white/5 text-slate-300 border-white/10');
       });
       renderCoursesGrid();
