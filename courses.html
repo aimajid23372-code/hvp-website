@@ -20,12 +20,13 @@
   <link rel="icon" type="image/png" href="/hvb-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="/hvb-tw.v5.min.css" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background: #05070E; color: #F1F5F9; }
-    .font-display { font-family: 'Sora', 'Hind Siliguri', sans-serif; }
+    .font-display { font-family: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif; }
     .glass-nav { background: rgba(5, 7, 14, 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,0.08); }
     .lux-card { background: linear-gradient(180deg, rgba(17,24,39,0.85), rgba(9,13,24,0.95)); border: 1px solid rgba(255,255,255,0.09); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
     .lux-card:hover { transform: translateY(-4px); border-color: rgba(34,211,238,0.4); box-shadow: 0 20px 40px -20px rgba(34,211,238,0.28); }
@@ -122,7 +123,7 @@
     { id: 'snake-comedy', slug: 'course-snake-comedy', url: '/course-snake-comedy', order: 2, badge: 'ভাইরাল · নতুন কোর্স 🔥', bnTitle: 'স্নেক কমেডি শর্টস (Snake Comedy) কোর্স', subtitle: 'মাস্টার চ্যাটিং প্রম্পট দিয়ে কম সময়ে হাই-কোয়ালিটি ভাইরাল কমেডি ভিডিও তৈরি ও আপলোড।', regularPrice: 600, price: 299, repoBanner: '/banner-short.webp', avgIncome: '৳১২,০০০ – ৳৩৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'bundle', slug: 'course-bundle', url: '/course-bundle', order: 3, badge: 'সবচেয়ে জনপ্রিয়', bnTitle: 'লং + শর্ট 3D AI অ্যানিমেশন কমপ্লিট বান্ডেল', subtitle: 'ফেসবুক রিলস, শর্টস এবং ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D গল্প বানানোর সম্পূর্ণ রোডম্যাপ।', regularPrice: 1500, price: 999, repoBanner: '/banner-long-short.webp', avgIncome: '৳২৫,০০০ – ৳৭০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'short', slug: 'course-short', url: '/course-short', order: 4, badge: 'বেস্ট সেলার', bnTitle: 'শর্ট ভিডিও (Reels / Shorts / TikTok) 3D কোর্স', subtitle: 'AI দিয়ে ভাইরাল 3D শর্টস ও রিলস ভিডিও তৈরি, ভয়েসওভার ও এডিটিংয়ের সম্পূর্ণ কোর্স।', regularPrice: 800, price: 499, repoBanner: '/banner-short.webp', avgIncome: '৳১০,০০০ – ৳৩০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
-    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'ট্রেন্ডিং', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন অ্যানিমেশন', subtitle: 'AI Kids Comedy ভিডিও আইডিয়া, ক্যারেক্টার কনসিস্টেন্সি, ভয়েস ও আপলোড—সম্পূর্ণ কোর্স।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy.jpg', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
+    { id: 'kids', slug: 'ai-kids-comedy', url: '/ai-kids-comedy', order: 5, badge: 'ট্রেন্ডিং', bnTitle: 'AI কিডস কমেডি ও টকিং কার্টুন অ্যানিমেশন', subtitle: 'AI Kids Comedy ভিডিও আইডিয়া, ক্যারেক্টার কনসিস্টেন্সি, ভয়েস ও আপলোড—সম্পূর্ণ কোর্স।', regularPrice: 700, price: 399, repoBanner: '/ai-kids-comedy-800.webp', avgIncome: '৳১৫,০০০ – ৳৪০,০০০/মাস', showFbIncome: true, showAffiliateIncome: true },
     { id: 'long', slug: 'course-long', url: '/course-long', order: 6, badge: 'প্রো কোর্স', bnTitle: 'লং ভিডিও (১৬:৯ সিনেমাটিক 3D স্টোরি) কোর্স', subtitle: 'ইউটিউব ও ফেসবুকের জন্য ৫–১৫ মিনিটের সিনেমাটিক বাংলা 3D অ্যানিমেশন গল্প বানানোর সম্পূর্ণ কোর্স।', regularPrice: 1200, price: 799, repoBanner: '/banner-long-short.webp', avgIncome: '৳২০,০০০ – ৳৫৫,০০০/মাস', showFbIncome: true, showAffiliateIncome: true }
   ];
 
@@ -207,9 +208,8 @@
   document.addEventListener('DOMContentLoaded', function(){ if (window.lucide) lucide.createIcons(); });
 })();
 </script>
-<script src="/hvb-ref.js"></script>
-<script src="/hvb-account.js?v=20261122-3"></script>
-<script src="/hvb-site-settings.js"></script>
+<script src="/hvb-ref.js" defer></script>
+<script src="/hvb-account.js?v=20261122-3" defer></script>
 <script src="/hvb-track.js?v=20260916-2"></script>
 </body>
 </html>

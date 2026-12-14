@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>শিক্ষার্থীদের রিভিউ | Hyper Vision Bangla</title>
   <link rel="icon" type="image/png" href="/hvb-logo.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+  <link rel="stylesheet" href="/hvb-tw.v5.min.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background: #05070E; color: #F1F5F9; }
-    .font-display { font-family: 'Sora', 'Hind Siliguri', sans-serif; }
+    .font-display { font-family: 'Hind Siliguri', 'Hind Siliguri Fallback', system-ui, sans-serif; }
     .glass-nav { background: rgba(5, 7, 14, 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,0.08); }
     .lux-card { background: linear-gradient(180deg, rgba(17,24,39,0.88), rgba(9,13,24,0.96)); border: 1px solid rgba(255,255,255,0.09); }
     .btn-primary { background: linear-gradient(135deg, #06B6D4, #3B82F6); color: #fff; font-weight: 700; }
@@ -90,7 +91,7 @@
   © ২০২৬ Hyper Vision Bangla (HVB) · <a href="/" class="text-cyan-300 hover:underline">হোমপেজ</a> · <a href="/courses" class="text-cyan-300 hover:underline">সব কোর্স</a> · <a href="/contact" class="text-cyan-300 hover:underline">যোগাযোগ</a>
 </footer>
 
-<script src="/hvb-account.js?v=20261122-3"></script>
+<script src="/hvb-account.js?v=20261122-3" defer></script>
 <script src="/hvb-reviews.js?v=20261122-2"></script>
 <script>
 (async function () {
@@ -186,7 +187,7 @@
     e.target.reset();
   });
 
-  if (window.lucide) lucide.createIcons();
+  document.addEventListener('DOMContentLoaded', function(){ if (window.lucide) lucide.createIcons(); });
 })();
 </script>
 </body>
