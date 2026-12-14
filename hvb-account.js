@@ -820,3 +820,124 @@
       }
     }).catch(function () {});
 })();
+
+/* === HVB CHECKOUT PENDING SPINNER UI LAYER (Batch 7 — 2026-12-14) === */
+(function () {
+  'use strict';
+  if (window.__hvbCheckoutPendingInit) return;
+  window.__hvbCheckoutPendingInit = true;
+  var PENDING_TEXT = 'অপেক্ষা করুন, পেমেন্ট পেজ লোড হচ্ছে… (৩-৪ সেকেন্ড)';
+  var SPINNER_HTML = '<span class="hvb-btn-spinner" aria-hidden="true"></span>';
+  var STATUS_HTML = '<div class="hvb-pending-status-banner" role="status" aria-live="polite">' + SPINNER_HTML + '<span>' + PENDING_TEXT + '</span></div>';
+  function injectCss() {
+    if (document.getElementById('hvb-checkout-pending-css')) return;
+    var s = document.createElement('style');
+    s.id = 'hvb-checkout-pending-css';
+    s.textContent = '@keyframes hvbBtnSpin{to{transform:rotate(360deg)}}' +
+      '.hvb-btn-spinner{display:inline-block;width:16px;height:16px;min-width:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:hvbBtnSpin .7s linear infinite;vertical-align:-3px;margin-right:8px}' +
+      '.hvb-btn-pending{cursor:wait!important;opacity:.92}' +
+      '.hvb-pending-status-banner{display:flex;align-items:center;justify-content:center;gap:2px;padding:12px 14px;border-radius:12px;background:rgba(6,182,212,.14);border:1px solid rgba(103,232,249,.45);color:#A5F3FC;font-size:14px;font-weight:700;line-height:1.5;text-align:center}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function findSubmitBtn(form) {
+    return form.querySelector('#checkout-submit-btn') || form.querySelector('#cm-submit-btn') || form.querySelector('button[type="submit"]') || form.querySelector('input[type="submit"]');
+  }
+  function isFinalStatus(html) {
+    if (!html) return false;
+    if (html.indexOf('hvb-pending-status-banner') !== -1) return false;
+    return /bg-emerald-|bg-rose-|bg-amber-|bg-red-|✅|⚠️|WhatsApp|TrxID|সমস্যা|ব্যর্থ|ভুল|error/i.test(html);
+  }
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (!form || form.id !== 'hvb-checkout-form') return;
+    if (form.dataset.hvbPending === '1') { ev.preventDefault(); ev.stopPropagation(); return; }
+    try { if (form.checkValidity && !form.checkValidity()) return; } catch (e) {}
+    var btn = findSubmitBtn(form);
+    if (!btn) return;
+    injectCss();
+    form.dataset.hvbPending = '1';
+    var originalHtml = btn.innerHTML;
+    var originalDisabled = btn.disabled;
+    var restored = false;
+    var observers = [];
+    var banner = null;
+    var statusBox = document.getElementById('checkout-status-box');
+    var statusEl = document.getElementById('checkout-status');
+    var cmError = document.getElementById('cm-error');
+    var payLoader = document.getElementById('hvb-pay-loader');
+    function restore() {
+      if (restored) return;
+      restored = true;
+      observers.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+      form.dataset.hvbPending = '';
+      btn.innerHTML = originalHtml;
+      btn.disabled = originalDisabled;
+      btn.removeAttribute('aria-busy');
+      btn.classList.remove('hvb-btn-pending');
+      if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+    }
+    function syncStatus() {
+      if (restored) return;
+      if (statusBox) {
+        if (isFinalStatus(statusBox.innerHTML)) { restore(); return; }
+        statusBox.classList.remove('hidden');
+        statusBox.style.display = 'block';
+        if (statusBox.innerHTML.indexOf('hvb-pending-status-banner') === -1) statusBox.innerHTML = STATUS_HTML;
+      } else if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = STATUS_HTML;
+      }
+    }
+    btn.innerHTML = SPINNER_HTML + '<span>' + PENDING_TEXT + '</span>';
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('hvb-btn-pending');
+    if (!statusBox && !statusEl && btn.parentNode) {
+      banner = document.createElement('div');
+      banner.id = 'hvb-checkout-pending-status';
+      banner.style.marginBottom = '12px';
+      banner.innerHTML = STATUS_HTML;
+      btn.parentNode.insertBefore(banner, btn);
+    }
+    syncStatus();
+    setTimeout(syncStatus, 0);
+    setTimeout(syncStatus, 150);
+    if (window.MutationObserver) {
+      var btnObserver = new MutationObserver(function () {
+        if (!btn.disabled && !restored) setTimeout(restore, 0);
+      });
+      btnObserver.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+      observers.push(btnObserver);
+      if (statusBox) {
+        var statusObserver = new MutationObserver(function () {
+          if (restored) return;
+          if (isFinalStatus(statusBox.innerHTML)) restore();
+          else if (statusBox.innerHTML.indexOf('hvb-pending-status-banner') === -1) syncStatus();
+        });
+        statusObserver.observe(statusBox, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        observers.push(statusObserver);
+      }
+      if (cmError || payLoader) {
+        var cmObserver = new MutationObserver(function () {
+          if (restored) return;
+          var errVisible = cmError && !cmError.classList.contains('hidden') && (cmError.textContent || '').trim().length > 0;
+          if (errVisible) restore();
+        });
+        if (cmError) cmObserver.observe(cmError, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true });
+        if (payLoader) cmObserver.observe(payLoader, { attributes: true, attributeFilter: ['class', 'style'] });
+        observers.push(cmObserver);
+      }
+      var modalId = document.getElementById('hvb-checkout-modal') ? 'hvb-checkout-modal' : (document.getElementById('checkout-modal') ? 'checkout-modal' : null);
+      var modal = modalId ? document.getElementById(modalId) : null;
+      if (modal) {
+        var modalObserver = new MutationObserver(function () {
+          if (modal.classList.contains('hidden')) restore();
+        });
+        modalObserver.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });
+        observers.push(modalObserver);
+      }
+    }
+    window.addEventListener('pageshow', restore, { once: true });
+    setTimeout(restore, 30000);
+  }, true);
+})();
