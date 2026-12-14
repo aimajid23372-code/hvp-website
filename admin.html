@@ -90,10 +90,10 @@
         <p class="text-xs text-slate-400">সব কিছু এখান থেকেই সহজে এডিট, ডিলিট ও লাইভ পাবলিশ করুন।</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="refreshAll()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold flex items-center gap-1.5">
+        <button id="btnSyncLive" onclick="refreshAll()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold flex items-center gap-1.5">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Live
         </button>
-        <button onclick="publishCms(true)" class="px-4 py-2 rounded-xl text-xs btn-primary flex items-center gap-1.5">
+        <button id="btnSavePublish" onclick="publishCms(true)" class="px-4 py-2 rounded-xl text-xs btn-primary flex items-center gap-1.5">
           <i data-lucide="save" class="w-3.5 h-3.5"></i> Save &amp; Publish
         </button>
       </div>
@@ -104,8 +104,8 @@
       <div class="flex flex-wrap gap-2">
         <button onclick="loadDashboard(1,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10">আজ (Today)</button>
         <button onclick="loadDashboard(7,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10">৭ দিন</button>
-        <button onclick="loadDashboard(30,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">৩০ দিন</button>
-        <button onclick="loadDashboard(3650,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10">সব সময় (All)</button>
+        <button onclick="loadDashboard(30,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white/5 border border-white/10">৩০ দিন</button>
+        <button onclick="loadDashboard(3650,this)" class="dash-range px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">সব সময় (All)</button>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <div class="card p-4"><div class="text-[11px] text-slate-400">Total Revenue</div><div id="kpiRev" class="font-num text-xl font-extrabold text-cyan-300 mt-1">৳0</div></div>
@@ -146,11 +146,11 @@
     <section id="tab-orders" class="tab-pane space-y-5">
       <div class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="font-bold text-base text-white">ম্যানুয়াল কোর্স অ্যাকসেস দিন (Manual Grant)</h3>
+          <div><h3 class="font-bold text-base text-white">ম্যানুয়াল কোর্স অ্যাকসেস দিন (Gmail দিয়ে ইনস্ট্যান্ট আনলক)</h3><p class="text-[11px] text-slate-400 mt-0.5">শিক্ষার্থী যে Gmail দিয়ে ওয়েবসাইটে লগইন করে, সেটি দিলে সাথে সাথেই তার /my-courses ড্যাশবোর্ডে কোর্স আনলক হয়ে যাবে।</p></div>
         </div>
         <form id="grantForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <input id="grName" placeholder="শিক্ষার্থীর নাম" required class="inp" />
-          <input id="grContact" placeholder="ইমেইল বা ফোন নাম্বার" required class="inp" />
+          <input id="grContact" placeholder="শিক্ষার্থীর Gmail (যেমন: name@gmail.com) বা ফোন" required class="inp" />
           <select id="grCourse" class="inp">
             <option value="bundle">Long + Short Bundle</option>
             <option value="short">Short Video</option>
@@ -167,7 +167,7 @@
       <div class="card p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <h3 class="font-bold text-base text-white">অর্ডার তালিকা</h3>
+            <h3 class="font-bold text-base text-white">অর্ডার তালিকা <span id="ordCountBadge" class="ml-1.5 text-xs font-num text-cyan-300"></span></h3>
             <select id="ordStatusFilter" onchange="renderOrders()" class="px-2.5 py-1.5 rounded-lg bg-[#05070E] border border-white/15 text-xs text-white">
               <option value="all">সব অর্ডার</option>
               <option value="paid">Paid</option>
@@ -523,57 +523,82 @@ async function loadDashboard(days, btnEl) {
         options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94A3B8' } }, y: { ticks: { color: '#94A3B8' } } } }
       });
     }
-  } catch (e) {}
+  } catch (e) { toast('Dashboard এরর: ' + (e && e.message ? e.message : 'failed'), true); }
+}
+
+function withAllSixAdminCourses(list) {
+  const arr = Array.isArray(list) ? list.slice() : DEFAULT_COURSES.slice();
+  const hasLong = arr.some(x => x && (x.id === 'long' || x.slug === 'course-long' || x.slug === 'long'));
+  const longDef = DEFAULT_COURSES.find(x => x.id === 'long');
+  if (!hasLong && longDef) arr.push(Object.assign({}, longDef));
+  return arr;
 }
 
 async function refreshAll() {
-  const [cmsRes, ord, rev, aff, wd, prom, reqs] = await Promise.all([
-    fetch('/api/admin?public=cms&_t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null),
-    api('ordersList', { status: 'all', limit: 200 }).catch(() => ({})),
-    api('reviewList', { status: 'all' }).catch(() => ({})),
-    api('affiliateList').catch(() => ({})),
-    api('withdrawList').catch(() => ({})),
-    api('promoList').catch(() => ({})),
-    api('courseRequestList').catch(() => ({}))
-  ]);
-  if (cmsRes && cmsRes.cms) {
-    if (Array.isArray(cmsRes.cms.courses) && cmsRes.cms.courses.length) CMS.courses = cmsRes.cms.courses;
-    if (cmsRes.cms.customLogoDataUrl) CMS.customLogoDataUrl = cmsRes.cms.customLogoDataUrl;
-    if (cmsRes.cms.theme) CMS.theme = cmsRes.cms.theme;
-    if (cmsRes.cms.announcement) CMS.announcement = cmsRes.cms.announcement;
-    if (cmsRes.cms.popup) CMS.popup = cmsRes.cms.popup;
-    if (cmsRes.cms.homepage) CMS.homepage = Object.assign(CMS.homepage, cmsRes.cms.homepage);
-    if (cmsRes.cms.site) CMS.site = Object.assign(CMS.site, cmsRes.cms.site);
-    if (cmsRes.cms.income) CMS.income = Object.assign(CMS.income, cmsRes.cms.income);
-  }
-  ALL_ORDERS = ord.orders || [];
-  ALL_REVIEWS = rev.reviews || [];
-  ALL_AFFS = aff.affiliates || [];
-  ALL_WDS = wd.requests || [];
-  ALL_BUILTIN_PROMOS = prom.builtin_promos || [];
-  ALL_PROMOS = prom.promos || [];
-  ALL_REQS = reqs.requests || [];
-  if (wd.min_withdraw) document.getElementById('minWdInp').value = wd.min_withdraw;
+  const btn = document.getElementById('btnSyncLive');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+  const errs = [];
+  const safeCall = (label, p) => p.catch((e) => { errs.push(label + ': ' + (e && e.message ? e.message : 'failed')); return null; });
+  try {
+    const [cmsRes, ord, rev, aff, wd, prom, reqs] = await Promise.all([
+      safeCall('CMS', fetch('/api/admin?public=cms&_t=' + Date.now(), { cache: 'no-store' }).then(r => r.json())),
+      safeCall('Orders', api('ordersList', { status: 'all', limit: 500 })),
+      safeCall('Reviews', api('reviewList', { status: 'all' })),
+      safeCall('Affiliates', api('affiliateList')),
+      safeCall('Withdraws', api('withdrawList')),
+      safeCall('Coupons', api('promoList')),
+      safeCall('Requests', api('courseRequestList'))
+    ]);
+    if (cmsRes && cmsRes.cms) {
+      if (Array.isArray(cmsRes.cms.courses) && cmsRes.cms.courses.length) CMS.courses = withAllSixAdminCourses(cmsRes.cms.courses);
+      if (cmsRes.cms.customLogoDataUrl) CMS.customLogoDataUrl = cmsRes.cms.customLogoDataUrl;
+      if (cmsRes.cms.theme) CMS.theme = cmsRes.cms.theme;
+      if (cmsRes.cms.announcement) CMS.announcement = cmsRes.cms.announcement;
+      if (cmsRes.cms.popup) CMS.popup = cmsRes.cms.popup;
+      if (cmsRes.cms.homepage) CMS.homepage = Object.assign(CMS.homepage, cmsRes.cms.homepage);
+      if (cmsRes.cms.site) CMS.site = Object.assign(CMS.site, cmsRes.cms.site);
+      if (cmsRes.cms.income) CMS.income = Object.assign(CMS.income, cmsRes.cms.income);
+    }
+    if (ord && Array.isArray(ord.orders)) ALL_ORDERS = ord.orders;
+    if (rev && Array.isArray(rev.reviews)) ALL_REVIEWS = rev.reviews;
+    if (aff && Array.isArray(aff.affiliates)) ALL_AFFS = aff.affiliates;
+    if (wd && Array.isArray(wd.requests)) ALL_WDS = wd.requests;
+    if (prom) {
+      ALL_BUILTIN_PROMOS = prom.builtin_promos || [];
+      ALL_PROMOS = prom.promos || [];
+    }
+    if (reqs && Array.isArray(reqs.requests)) ALL_REQS = reqs.requests;
+    if (wd && wd.min_withdraw) document.getElementById('minWdInp').value = wd.min_withdraw;
 
-  loadDashboard(30);
-  renderCourses();
-  renderOrders();
-  renderReviews();
-  renderAffiliates();
-  renderCoupons();
-  renderRequests();
-  renderThemeStudio();
-  populateSettingsUI();
-  toast('সব লাইভ ডেটা সিঙ্ক হয়েছে ✓');
+    await loadDashboard(3650);
+    renderCourses();
+    renderOrders();
+    renderReviews();
+    renderAffiliates();
+    renderCoupons();
+    renderRequests();
+    renderThemeStudio();
+    populateSettingsUI();
+    if (errs.length) toast('কিছু ডেটা লোড হয়নি: ' + errs.join(' | '), true);
+    else toast('সব লাইভ ডেটা সিঙ্ক হয়েছে ✓');
+  } catch (e) {
+    toast('সিঙ্ক এরর: ' + (e && e.message ? e.message : 'unknown'), true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+  }
 }
 
 async function publishCms(showMsg) {
+  const btn = document.getElementById('btnSavePublish');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
   try {
     await api('save_cms', { cms: CMS });
     try { localStorage.setItem('hvb_live_cms_cache', JSON.stringify(CMS)); } catch (e) {}
-    if (showMsg) toast('✓ লাইভ ওয়েবসাইটে সফলভাবে পাবলিশ হয়েছে!');
+    if (showMsg) toast('✓ লাইভ ওয়েবসাইটে সফলভাবে সেভ ও পাবলিশ হয়েছে!');
   } catch (e) {
-    toast('পাবলিশ এরর: ' + e.message, true);
+    toast('সেভ/পাবলিশ এরর: ' + (e && e.message ? e.message : 'unknown'), true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
   }
 }
 
@@ -683,6 +708,10 @@ function uploadCourseThumb(input) {
 
 /* ---- ORDERS ---- */
 function renderOrders() {
+  const paidCnt = ALL_ORDERS.filter(o => String(o.status || '').toLowerCase() === 'paid').length;
+  const pendCnt = ALL_ORDERS.length - paidCnt;
+  const badge = document.getElementById('ordCountBadge');
+  if (badge) badge.textContent = `(মোট ${ALL_ORDERS.length} · Paid ${paidCnt} · Pending ${pendCnt})`;
   const q = (document.getElementById('ordSearch').value || '').toLowerCase();
   const sf = document.getElementById('ordStatusFilter').value;
   const list = ALL_ORDERS.filter(o => {

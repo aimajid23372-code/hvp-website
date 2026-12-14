@@ -3,11 +3,15 @@
   <url><loc>https://www.hypervisionbd.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://www.hypervisionbd.com/courses</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.hypervisionbd.com/course-bundle</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hypervisionbd.com/course-2d-animation</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.hypervisionbd.com/course-snake-comedy</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.hypervisionbd.com/course-short</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hypervisionbd.com/ai-kids-comedy</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.hypervisionbd.com/course-long</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.hypervisionbd.com/free-lesson</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.hypervisionbd.com/reviews</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.hypervisionbd.com/affiliate</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.hypervisionbd.com/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.hypervisionbd.com/contact</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.hypervisionbd.com/affiliate</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.hypervisionbd.com/refund</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>
